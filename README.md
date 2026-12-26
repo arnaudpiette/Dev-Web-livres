@@ -1,56 +1,83 @@
-# Mon vieux Grimoire
+# Mon Vieux Grimoire
 
-Projet web organisé en architecture `frontend/` et `backend/`.
+Un carnet de lecture. On cherche un livre, il s'ouvre, et sa page de droite est à soi : à lire, en cours ou lu, une note, une date, quelques lignes.
 
-## Structure du projet
+![Un livre ouvert, avec ma note et mon texte](docs/captures/livre-ouvert-ordinateur.jpg)
 
-- `frontend/`: application React créée avec Create React App.
-- `backend/`: API Express / MongoDB.
+Ce projet est parti du projet 6 du parcours Développeur web d'OpenClassrooms, dont l'état d'origine est conservé sous le tag `v1-openclassrooms`. L'interface, l'animation et l'API ont été refaites ensuite.
 
-## Prérequis
+| Le catalogue | Mon grimoire |
+| --- | --- |
+| ![Le catalogue](docs/captures/catalogue-ordinateur.jpg) | ![Mon grimoire](docs/captures/grimoire-ordinateur.jpg) |
 
-- Node.js (version 18+ recommandée)
-- npm
-- MongoDB (local ou Atlas)
+## Ce qu'il fait
 
-## Installation
+- **Le livre s'ouvre depuis la grille.** La couverture quitte sa place, pivote et laisse voir les pages. L'animation s'inverse à tout moment, et chaque livre a sa propre adresse.
+- **La page s'enregistre seule.** Une note ou un texte commencé sans compte est repris après la connexion. Une session expirée ou une panne de réseau ne fait rien perdre.
+- **Les pages sont privées.** Le serveur ne les donne qu'à leur auteur. Seule la moyenne des notes est publique.
+- **L'ajout est rapide.** On tape un titre, Open Library propose le livre, et un doublon est signalé avant d'être créé.
+- **Un compte démo** s'ouvre en un clic. Ce qu'on y ajoute reste invisible pour les autres, et il est remis en état chaque jour.
 
-### Installer le backend
+## Essayer sur son ordinateur
 
-```bash
-cd backend
-npm install
-```
-
-### Installer le frontend
+Il faut Node.js 22 ou plus. Aucune base ni aucun compte externe n'est nécessaire : cette commande crée une base temporaire remplie d'exemples, effacée à l'arrêt.
 
 ```bash
-cd frontend
-npm install
+cd backend && npm install && npm run dev:local
 ```
 
-## Lancer le projet
-
-### Démarrer le backend
+Dans un second terminal :
 
 ```bash
-cd backend
-npm run dev
+cd frontend && npm install && npm run dev
 ```
 
-Le serveur écoute normalement sur `http://localhost:4000`.
+Le site est sur http://localhost:5173. Le premier lancement télécharge MongoDB, ce qui prend un moment.
 
-### Démarrer le frontend
+## Utiliser une vraie base
+
+1. Copier `backend/.env.example` en `backend/.env` et le compléter. Chaque réglage y est expliqué.
+2. Remplir la base avec le catalogue de départ et le compte démo :
+
+   ```bash
+   cd backend && npm run demo
+   ```
+
+   La commande peut être relancée : elle garde les livres présents, reprend les couvertures manquantes et remet le compte démo en état.
+3. Démarrer l'API avec `npm start`.
+
+Le serveur lit `DATABASE_URI`, et non `MONGODB_URI` comme la première version, pour ne jamais écrire dans l'ancienne base.
+
+Pour construire le site, `VITE_API_URL` et `VITE_SITE_URL` sont nécessaires (voir `frontend/.env.example`), puis `npm run build`.
+
+## Mettre en ligne
+
+Le site est prévu pour Vercel et l'API pour Render. La marche à suivre est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md).
+
+## Vérifier
 
 ```bash
-cd frontend
-npm start
+cd backend && npm test
 ```
 
-L'application React s'ouvre en général sur `http://localhost:3000`.
+```bash
+cd frontend && npm run lint && npm test
+```
 
-## Notes
+Les tests du serveur utilisent une base en mémoire et ne joignent aucun service extérieur.
 
-- Le dossier `frontend/build` est ignoré par Git.
-- Le dossier `frontend/node_modules` est ignoré par Git.
-- Si vous utilisez VS Code, ouvrez la racine du dépôt et lancez les deux serveurs dans des terminaux séparés.
+## Comment c'est fait
+
+- **Site** (`frontend/`) : React, React Router et Vite. L'animation utilise l'API Web Animations et la 3D du CSS, sans bibliothèque.
+- **API** (`backend/`) : Express et MongoDB. Les couvertures sont allégées par sharp, puis rangées sur Cloudinary.
+- **`prototype/`** : la première maquette de l'animation, sans React.
+
+Quelques choix :
+
+- La moyenne est recalculée par la base dans la même opération que la note, pour que deux notes simultanées ne se perdent pas.
+- Seul un numéro de couverture Open Library est accepté, jamais une adresse d'image. Le serveur ne suit que les redirections vers `openlibrary.org` et `archive.org`.
+- Si l'on demande moins d'animations dans son système, le livre apparaît sans voler.
+
+## Crédits
+
+Informations et couvertures : [Open Library](https://openlibrary.org). Les couvertures appartiennent à leurs éditeurs. Typographies : Libre Baskerville et DM Sans.

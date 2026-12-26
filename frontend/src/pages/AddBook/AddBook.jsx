@@ -1,47 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import styles from './AddBook.module.css';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import BookForm from '../../components/Books/BookForm/BookForm';
-import BackArrow from '../../components/BackArrow/BackArrow';
-import { useUser } from '../../lib/customHooks';
-import { APP_ROUTES } from '../../utils/constants';
-import bookAdd from '../../images/book_add.jpg';
+import ChercherOuvrage from '../../components/ChercherOuvrage/ChercherOuvrage';
+import { lireBrouillon, oublierBrouillon } from '../../lib/brouillon';
+import styles from './AddBook.module.css';
 
-function AddBook() {
-  const navigate = useNavigate();
-  const { connectedUser, auth, userLoading } = useUser();
-  const [created, setCreated] = useState(false);
-  useEffect(() => {
-    if (!userLoading) {
-      if (!connectedUser || !auth) {
-        navigate(APP_ROUTES.SIGN_IN);
-      }
-    }
-  }, [userLoading]);
+export default function AddBook() {
+  const { pathname } = useLocation();
+  const [depart, setDepart] = useState(() => lireBrouillon(pathname));
+  useEffect(() => { document.title = 'Ajouter un livre, Mon Vieux Grimoire'; }, []);
 
   return (
-    <div className="content-container">
-      <BackArrow />
-      <div className={styles.Container}>
-        {!created ? (
-          <>
-            <h1>Ajouter un livre</h1>
-            <p>tous les champs sont obligatoires</p>
-            <BookForm validate={setCreated} />
-          </>
-        ) : (
-          <div className={styles.Created}>
-            <h1>Merci!</h1>
-            <p>votre livre a bien été publié</p>
-            <img src={bookAdd} alt="Livre ajouté" />
-            <Link to="/" className="button">Retour à l&apos;accueil</Link>
-          </div>
-
-        )}
-
-      </div>
-    </div>
+    <main className="content-container">
+      <h1 className={styles.titre}>Ajouter un livre</h1>
+      {depart ? (
+        <>
+          <BookForm depart={depart} />
+          <button className={`bouton-lien ${styles.retour}`} type="button" onClick={() => { oublierBrouillon(); setDepart(null); }}>Chercher un autre titre</button>
+        </>
+      ) : (
+        <div className={styles.recherche}>
+          <ChercherOuvrage onChoix={setDepart} onManuel={(title) => setDepart({ title })} />
+        </div>
+      )}
+    </main>
   );
 }
-
-export default AddBook;

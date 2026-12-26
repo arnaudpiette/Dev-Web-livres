@@ -1,8 +1,17 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const http = require('http');
+const mongoose = require('mongoose');
 const app = require('./app');
 const connectDatabase = require('./config/db');
+const { verifierReglages } = require('./config/reglages');
+
+try {
+  verifierReglages();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 const normalizePort = (value) => {
   const port = parseInt(value, 10);
@@ -46,6 +55,11 @@ server.on('listening', () => {
   const address = server.address();
   const bind = typeof address === 'string' ? `pipe ${address}` : `port ${port}`;
   console.log(`Listening on ${bind}`);
+});
+
+// À chaque mise à jour, Render demande l'arrêt : les enregistrements en cours se terminent d'abord.
+process.on('SIGTERM', () => {
+  server.close(() => mongoose.disconnect().finally(() => process.exit(0)));
 });
 
 connectDatabase()

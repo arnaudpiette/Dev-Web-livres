@@ -1,41 +1,52 @@
-import React, { useEffect, useState } from 'react';
 import {
-  BrowserRouter, Route, Routes,
+  BrowserRouter, Navigate, Outlet, Route, Routes, useLocation,
 } from 'react-router-dom';
-import SignIn from './pages/SignIn/SignIn';
-import Home from './pages/Home/Home';
-import Book from './pages/Book/Book';
-import { APP_ROUTES } from './utils/constants';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
-import AddBook from './pages/AddBook/AddBook';
-import UpdateBook from './pages/updateBook/UpdateBook';
-import { useUser } from './lib/customHooks';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
+import { SessionProvider, useSession } from './lib/SessionContext';
+import AddBook from './pages/AddBook/AddBook';
+import Grimoire from './pages/Grimoire/Grimoire';
+import Home from './pages/Home/Home';
+import Introuvable from './pages/Introuvable';
+import SignIn from './pages/SignIn/SignIn';
+import UpdateBook from './pages/updateBook/UpdateBook';
+import { APP_ROUTES } from './utils/constants';
 
-function App() {
-  const [user, setUser] = useState(null);
-  const { connectedUser } = useUser();
-
-  useEffect(() => {
-    setUser(connectedUser);
-  }, [connectedUser]);
-  return (
-    <BrowserRouter>
-      <div>
-        <ScrollToTop />
-        <Header user={user} setUser={setUser} />
-        <Routes>
-          <Route index element={<Home />} />
-          <Route path={APP_ROUTES.SIGN_IN} element={<SignIn setUser={setUser} />} />
-          <Route path={APP_ROUTES.BOOK} element={<Book />} />
-          <Route path={APP_ROUTES.UPDATE_BOOK} element={<UpdateBook />} />
-          <Route path={APP_ROUTES.ADD_BOOK} element={<AddBook />} />
-        </Routes>
-        <Footer />
-      </div>
-    </BrowserRouter>
-  );
+/** Pages réservées : on revient ici après la connexion. */
+function AvecCompte() {
+  const { user } = useSession();
+  const { pathname, search } = useLocation();
+  if (!user) return <Navigate to={APP_ROUTES.SIGN_IN} state={{ retour: `${pathname}${search}` }} replace />;
+  return <Outlet />;
 }
 
-export default App;
+export default function App() {
+  return (
+    <SessionProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <Header />
+        <Routes>
+          {/* Une seule page pour les deux adresses : le livre s'ouvre par-dessus. */}
+          <Route element={<Home />}>
+            <Route path={APP_ROUTES.HOME} element={null} />
+            <Route path={APP_ROUTES.BOOK} element={null} />
+          </Route>
+          <Route path={APP_ROUTES.SIGN_IN} element={<SignIn key="connexion" />} />
+          <Route path={APP_ROUTES.SIGN_UP} element={<SignIn key="inscription" inscription />} />
+          <Route element={<AvecCompte />}>
+            <Route element={<Grimoire />}>
+              <Route path={APP_ROUTES.GRIMOIRE} element={null} />
+              <Route path={APP_ROUTES.GRIMOIRE_BOOK} element={null} />
+            </Route>
+            <Route path={APP_ROUTES.ADD_BOOK} element={<AddBook />} />
+            <Route path={APP_ROUTES.UPDATE_BOOK} element={<UpdateBook />} />
+          </Route>
+          <Route path="*" element={<Introuvable />} />
+        </Routes>
+        <Footer />
+      </BrowserRouter>
+    </SessionProvider>
+  );
+}

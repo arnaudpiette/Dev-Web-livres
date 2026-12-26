@@ -1,144 +1,76 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import * as PropTypes from 'prop-types';
-import { useNavigate } from 'react-router-dom';
-import { API_ROUTES, APP_ROUTES } from '../../utils/constants';
-import { useUser } from '../../lib/customHooks';
-import { storeInLocalStorage } from '../../lib/common';
-import { ReactComponent as Logo } from '../../images/Logo.svg';
-import styles from './SignIn.module.css';
+/* eslint-disable react/jsx-props-no-spreading */
+import { useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
+import { useForm } from 'react-hook-form';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import BoutonDemo from '../../components/BoutonDemo';
+import Champ from '../../components/Champ';
+import { connecter as demanderSession, inscrire } from '../../lib/api';
+import { derniere } from '../../lib/attente';
+import { useSession } from '../../lib/SessionContext';
+import useAttenteLongue from '../../lib/useAttenteLongue';
+import { APP_ROUTES } from '../../utils/constants';
 
-function SignIn({ setUser }) {
-  const navigate = useNavigate();
-  const { user, authenticated } = useUser();
-  if (user || authenticated) {
-    navigate(APP_ROUTES.DASHBOARD);
+const REGLES = {
+  email: {
+    required: 'Indiquez votre adresse e-mail.',
+    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Vérifiez l’adresse, par exemple nom@exemple.fr.' },
+  },
+  connexion: { required: 'Indiquez votre mot de passe.' },
+  inscription: { required: 'Choisissez un mot de passe.', minLength: { value: 8, message: 'Il faut au moins 8 caractères.' } },
+};
+
+export default function SignIn({ inscription = false }) {
+  const { user, connecter } = useSession();
+  const { state } = useLocation();
+  const [attendue] = useState(derniere);
+  const [erreur, setErreur] = useState('');
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
+  const longue = useAttenteLongue(isSubmitting);
+  const titre = inscription ? 'Créer un compte' : 'Se connecter';
+
+  useEffect(() => { document.title = `${titre}, Mon Vieux Grimoire`; }, [titre]);
+
+  if (user) {
+    const suite = state?.retour ?? (attendue ? `/livre/${attendue.id}` : APP_ROUTES.GRIMOIRE);
+    return <Navigate to={suite} replace />;
   }
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [notification, setNotification] = useState({ error: false, message: '' });
-  const signIn = async () => {
+  const envoyer = async (identifiants) => {
+    setErreur('');
     try {
-      setIsLoading(true);
-      const response = await axios({
-        method: 'post',
-        url: API_ROUTES.SIGN_IN,
-        data: {
-          email,
-          password,
-        },
-      });
-      if (!response?.data?.token) {
-        setNotification({ error: true, message: 'Une erreur est survenue' });
-        console.log('Something went wrong during signing in: ', response);
-      } else {
-        storeInLocalStorage(response.data.token, response.data.userId);
-        setUser(response.data);
-        navigate('/');
-      }
-    } catch (err) {
-      console.log(err);
-      setNotification({ error: true, message: err.message });
-      console.log('Some error occured during signing in: ', err);
-    } finally {
-      setIsLoading(false);
+      connecter(await (inscription ? inscrire : demanderSession)(identifiants));
+    } catch (e) {
+      setErreur(e.message);
     }
   };
 
-  const signUp = async () => {
-    try {
-      setIsLoading(true);
-      const response = await axios({
-        method: 'POST',
-        url: API_ROUTES.SIGN_UP,
-        data: {
-          email,
-          password,
-        },
-      });
-      if (!response?.data) {
-        console.log('Something went wrong during signing up: ', response);
-        return;
-      }
-      setNotification({ error: false, message: 'Votre compte a bien été créé, vous pouvez vous connecter' });
-    } catch (err) {
-      setNotification({ error: true, message: err.message });
-      console.log('Some error occured during signing up: ', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  const errorClass = notification.error ? styles.Error : null;
   return (
-    <div className={`${styles.SignIn} container`}>
-      <Logo />
-      <div className={`${styles.Notification} ${errorClass}`}>
-        {notification.message.length > 0 && <p>{notification.message}</p>}
-      </div>
-      <div className={styles.Form}>
-        <label htmlFor={email}>
-          <p>Adresse email</p>
-          <input
-            className=""
-            type="text"
-            name="email"
-            id="email"
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); }}
-          />
-        </label>
-        <label htmlFor="password">
-          <p>Mot de passe</p>
-          <input
-            className="border-2 outline-none p-2 rounded-md"
-            type="password"
-            name="password"
-            id="password"
-            value={password}
-            onChange={(e) => { setPassword(e.target.value); }}
-          />
-        </label>
-        <div className={styles.Submit}>
-          <button
-            type="submit"
-            className="
-            flex justify-center
-            p-2 rounded-md w-1/2 self-center
-            bg-gray-800  text-white hover:bg-gray-800"
-            onClick={signIn}
-          >
-            {isLoading ? <div className="" /> : null}
-            <span>
-              Se connecter
-            </span>
-          </button>
-          <span>OU</span>
-          <button
-            type="submit"
-            className="
-            flex justify-center
-            p-2 rounded-md w-1/2 self-center
-            bg-gray-800  text-white hover:bg-gray-800"
-            onClick={signUp}
-          >
-            {
-                isLoading
-                  ? <div className="mr-2 w-5 h-5 border-l-2 rounded-full animate-spin" /> : null
-              }
-            <span>
-              {'S\'inscrire'}
-            </span>
-          </button>
-        </div>
-
-      </div>
-    </div>
+    <main className="content-container page-courte">
+      <h1>{titre}</h1>
+      {attendue && <p>{`Votre page sur « ${attendue.title} » vous attend. Elle sera enregistrée juste après.`}</p>}
+      <form className="formulaire" onSubmit={handleSubmit(envoyer)} noValidate>
+        <Champ libelle="Adresse e-mail" type="email" autoComplete="email" erreur={errors.email} {...register('email', REGLES.email)} />
+        <Champ
+          libelle={inscription ? 'Mot de passe, 8 caractères au moins' : 'Mot de passe'}
+          type="password"
+          autoComplete={inscription ? 'new-password' : 'current-password'}
+          erreur={errors.password}
+          {...register('password', inscription ? REGLES.inscription : REGLES.connexion)}
+        />
+        {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        <button className="button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Un instant…' : titre}</button>
+        {longue && <p className="note-discrete" role="status">Le serveur se réveille, cela peut prendre une minute.</p>}
+      </form>
+      <p>
+        {inscription ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
+        <Link to={inscription ? APP_ROUTES.SIGN_IN : APP_ROUTES.SIGN_UP} state={state} replace>
+          {inscription ? 'Se connecter' : 'Créer un compte'}
+        </Link>
+      </p>
+      {!inscription && !attendue && <BoutonDemo />}
+    </main>
   );
 }
 
-SignIn.propTypes = {
-  setUser: PropTypes.func.isRequired,
-};
-export default SignIn;
+SignIn.propTypes = { inscription: PropTypes.bool };

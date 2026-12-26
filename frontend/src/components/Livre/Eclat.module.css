@@ -1,0 +1,43 @@
+/* 80 Ko en tout, chargés seulement sur les appareils à souris et une fois la page au repos. */
+@font-face { font-family: "Lettre didot"; src: url("../../fonts/lettres/didot.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Lettre affiche"; src: url("../../fonts/lettres/affiche.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Lettre egyptienne"; src: url("../../fonts/lettres/egyptienne.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Lettre anglaise"; src: url("../../fonts/lettres/anglaise.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Lettre machine"; src: url("../../fonts/lettres/machine.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Lettre garalde"; src: url("../../fonts/lettres/garalde.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Lettre geometrique"; src: url("../../fonts/lettres/geometrique.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Lettre filaire"; src: url("../../fonts/lettres/filaire.woff2") format("woff2"); font-display: block; }
+
+.didot { font-family: "Lettre didot", serif; }
+.affiche { font-family: "Lettre affiche", sans-serif; }
+.egyptienne { font-family: "Lettre egyptienne", serif; }
+.anglaise { font-family: "Lettre anglaise", cursive; }
+.machine { font-family: "Lettre machine", monospace; }
+.garalde { font-family: "Lettre garalde", serif; }
+.geometrique { font-family: "Lettre geometrique", sans-serif; }
+.filaire { font-family: "Lettre filaire", sans-serif; }
+
+.eclat { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+/* Au repos : rassemblées, invisibles, derrière le livre. */
+.lettre {
+  position: absolute; left: 0; top: 0; color: #000; line-height: 1; white-space: nowrap; opacity: 0;
+  transform: translate3d(50cqw, 75cqw, 0) translate(-50%, -50%) rotate(calc(var(--r) * -2)) scale(.35);
+  transition: transform .34s cubic-bezier(.5, 0, .6, 1), opacity .12s linear .2s;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global([data-fiche]:not([data-absent]):is(:hover, :focus-visible)) .lettre {
+    opacity: 1;
+    transform: translate3d(var(--x), var(--y), 0) translate(-50%, -50%) rotate(var(--r)) scale(1);
+    transition: transform .85s cubic-bezier(.12, .9, .2, 1) var(--d), opacity .1s linear var(--d);
+  }
+  /* Première apparition : le navigateur part de l'état de repos. */
+  @starting-style {
+    :global([data-fiche]:not([data-absent]):is(:hover, :focus-visible)) .lettre {
+      opacity: 0;
+      transform: translate3d(50cqw, 75cqw, 0) translate(-50%, -50%) rotate(calc(var(--r) * -2)) scale(.35);
+    }
+  }
+  /* Le livre s'ouvre : les lettres s'effacent aussitôt. */
+  :global([data-fiche][data-absent]) .lettre { transition: opacity .12s linear, transform 0s linear .12s; }
+}

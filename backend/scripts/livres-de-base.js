@@ -1,0 +1,35 @@
+// Catalogue de départ, pour la base locale et pour npm run demo. Les notes (grades) ne servent qu'en local.
+const c = (id) => (id ? `https://covers.openlibrary.org/b/id/${id}-L.jpg` : null);
+
+module.exports = [
+  ['L’Étranger', 'Albert Camus', 1942, 'Roman', c(15152916), '#C9BFA0', [5, 4, 4, 5, 4, 3, 5, 4]],
+  ['Dune', 'Frank Herbert', 1965, 'Science-fiction', c(10500426), '#5A3418', [5, 5, 4, 5, 5, 4, 5, 5, 4]],
+  ['La Horde du Contrevent', 'Alain Damasio', 2004, 'Science-fiction', c(15250589), '#E4D6C8', [5, 5, 5, 4, 5, 5]],
+  ['Chanson douce', 'Leïla Slimani', 2016, 'Roman', c(13099687), '#A08C7E', [4, 3, 4, 4]],
+  ['Les Années', 'Annie Ernaux', 2008, 'Récit', c(13716890), '#F0E4D4', [5, 4, 5]],
+  ['Mrs Dalloway', 'Virginia Woolf', 1925, 'Roman', c(13048073), '#7F7567', [4, 5, 3, 4]],
+  ['Au revoir là-haut', 'Pierre Lemaitre', 2013, 'Roman historique', c(8376020), '#D9D4C8', [5, 4, 4, 5, 4]],
+  ['Sapiens', 'Yuval Noah Harari', 2011, 'Essai', c(13772836), '#F2EFE4', [4, 4, 5, 3, 4, 2]],
+  ['Frankenstein', 'Mary Shelley', 1818, 'Fantastique', c(12154892), '#C9BDA2', [4, 4, 5, 4]],
+  ['Bel-Ami', 'Guy de Maupassant', 1885, 'Roman', c(997432), '#D8CC1E', [4, 4, 3]],
+  ['La Nuit des temps', 'René Barjavel', 1968, 'Science-fiction', c(11664632), '#C9290E', [5, 4, 5, 4]],
+  ['Petit pays', 'Gaël Faye', 2016, 'Roman', c(12967206), '#E3DF92', [5, 5, 4]],
+  ['L’Élégance du hérisson', 'Muriel Barbery', 2006, 'Roman', c(10537618), '#F6F1CC', [3, 4, 2, 4, 5]],
+  ['Shining', 'Stephen King', 1977, 'Fantastique', c(12728122), '#8C1F22', [5, 4, 4, 5]],
+  ['Fahrenheit 451', 'Ray Bradbury', 1953, 'Science-fiction', c(14415964), '#22343A', [4, 5, 4]],
+  ['Les Furtifs', 'Alain Damasio', 2019, 'Science-fiction', c(12388868), '#C41E3A', [4, 3]],
+  ['Stupeur et tremblements', 'Amélie Nothomb', 1999, 'Récit', c(975611), '#EDEDEA', [4, 4, 5, 3]],
+  ['L’Écume des jours', 'Boris Vian', 1947, 'Roman', c(15255290), '#E6E6E2', [5, 3, 4, 4]],
+  ['Germinal', 'Émile Zola', 1885, 'Roman', null, '#7A4A1F', [4, 5]],
+  ['La Métamorphose', 'Franz Kafka', 1915, 'Fantastique', null, null, [4, 4, 5]],
+  ['Neuromancien', 'William Gibson', 1984, 'Science-fiction', c(14596092), '#3B2C6E', [3, 5, 4]],
+  ['Le Deuxième Sexe', 'Simone de Beauvoir', 1949, 'Essai', c(14606925), '#B9C7BC', [5, 5]],
+  ['La Peste', 'Albert Camus', 1947, 'Roman', c(14999187), '#3A3A34', [4, 5, 5, 4]],
+  ['Bonjour tristesse', 'Françoise Sagan', 1954, 'Roman', null, null, [4]],
+  ['Le Vieux qui lisait des romans d’amour', 'Luis Sepúlveda', 1992, 'Roman', null, null, [5, 4, 5]],
+  ['Le Meurtre de Roger Ackroyd', 'Agatha Christie', 1926, 'Policier', null, null, [5, 4]],
+  ['La Main gauche de la nuit', 'Ursula K. Le Guin', 1969, 'Science-fiction', null, null, [5]],
+  ['Orgueil et Préjugés', 'Jane Austen', 1813, 'Roman', null, null, []],
+].map(([title, author, year, genre, imageUrl, coverColor, grades]) => ({
+  title, author, year, genre, imageUrl, ...(coverColor && { coverColor }), grades,
+}));

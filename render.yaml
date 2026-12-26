@@ -1,0 +1,27 @@
+# API sur Render (New > Blueprint). Marche à suivre : docs/MISE-EN-LIGNE.md
+services:
+  - type: web
+    name: mon-vieux-grimoire-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/sante
+    # Un envoi sur GitHub ne met rien en ligne : le déploiement se lance à la main dans Render.
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      # Valeurs demandées par Render à la création, jamais écrites ici.
+      - key: DATABASE_URI
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

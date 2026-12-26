@@ -1,153 +1,126 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useForm } from 'react-hook-form';
-import * as PropTypes from 'prop-types';
-import { useNavigate } from 'react-router-dom';
-import { generateStarsInputs } from '../../../lib/functions';
-import { useFilePreview } from '../../../lib/customHooks';
-import addFileIMG from '../../../images/add_file.png';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Champ from '../../Champ';
+import Livre from '../../Livre/Livre';
+import { enregistrerLivre, lireGenres } from '../../../lib/api';
+import { garderBrouillon, oublierBrouillon } from '../../../lib/brouillon';
+import { useSession } from '../../../lib/SessionContext';
 import styles from './BookForm.module.css';
-import { updateBook, addBook } from '../../../lib/common';
-import { APP_ROUTES } from '../../../utils/constants';
 
-function BookForm({ book, validate }) {
-  const userRating = book ? book.ratings.find((elt) => elt.userId === localStorage.getItem('userId'))?.grade : 0;
+const FORMATS = ['image/jpeg', 'image/png', 'image/webp'];
+const ANNEE_MAX = new Date().getFullYear() + 1;
+const REQUIS = { required: 'Ce champ est nécessaire.' };
+const REGLES_ANNEE = {
+  required: 'Indiquez l’année.',
+  validate: (v) => (/^-?\d{1,4}$/.test(String(v).trim()) && Number(v) <= ANNEE_MAX) || 'Vérifiez l’année.',
+};
 
-  const [rating, setRating] = useState(0);
+function verifierImage(fichiers) {
+  const fichier = fichiers?.[0];
+  if (!fichier) return true;
+  if (!FORMATS.includes(fichier.type)) return 'Utilisez une image JPEG, PNG ou WebP.';
+  return fichier.size <= 5 * 1024 * 1024 || 'L’image dépasse 5 Mo.';
+}
 
+/** Ajoute un livre, ou modifie `book` s'il existe déjà. `depart` : valeurs préremplies. */
+export default function BookForm({ book = undefined, depart = {} }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { expirer } = useSession();
+  const [genres, setGenres] = useState([]);
+  const [erreur, setErreur] = useState(null);
+  const initial = book ?? depart;
   const {
-    register, watch, handleSubmit, reset,
+    register, handleSubmit, watch, setValue, getValues, formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: useMemo(() => ({
-      title: book?.title,
-      author: book?.author,
-      year: book?.year,
-      genre: book?.genre,
-    }), [book]),
+    defaultValues: {
+      title: initial.title ?? '', author: initial.author ?? '', year: initial.year ?? '', genre: initial.genre ?? '',
+    },
   });
-  useEffect(() => {
-    reset(book);
-  }, [book]);
-  const file = watch(['file']);
-  const [filePreview] = useFilePreview(file);
 
   useEffect(() => {
-    setRating(userRating);
-  }, [userRating]);
+    const controle = new AbortController();
+    lireGenres(controle.signal)
+      .then(({ tous }) => setGenres(tous))
+      .catch((e) => { if (e.name !== 'AbortError') setErreur({ message: 'La liste des genres n’a pas pu être chargée. Rechargez la page.' }); });
+    return () => controle.abort();
+  }, []);
+  // La liste arrive après le formulaire : on y repose le genre déjà connu.
+  useEffect(() => { if (genres.length) setValue('genre', getValues('genre') || initial.genre || ''); }, [genres, setValue, getValues, initial.genre]);
 
-  const onSubmit = async (data) => {
-    // When we create a new book
-    if (!book) {
-      const selectedFile = data.file?.[0];
+  const [title, author, fichiers] = watch(['title', 'author', 'file']);
+  const fichier = verifierImage(fichiers) === true ? fichiers?.[0] : null;
+  const apercu = useMemo(() => (fichier ? URL.createObjectURL(fichier) : null), [fichier]);
+  useEffect(() => () => { if (apercu) URL.revokeObjectURL(apercu); }, [apercu]);
 
-      if (!selectedFile) {
-        alert('Vous devez ajouter une image');
+  const envoyer = async ({ file, ...livre }) => {
+    setErreur(null);
+    const envoi = { ...livre, year: Number(livre.year), image: file?.[0] };
+    if (!envoi.image && depart.coverId) envoi.coverId = depart.coverId;
+    try {
+      const { id } = await enregistrerLivre(envoi, book?.id);
+      oublierBrouillon();
+      navigate(`/livre/${id}`, { replace: true });
+    } catch (e) {
+      if (e.statut === 401) {
+        garderBrouillon(pathname, { ...depart, ...livre });
+        expirer();
         return;
       }
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedFile.type)) {
-        alert('Format non autorisé. Utilisez une image JPEG, PNG ou WebP.');
-        return;
-      }
-      if (selectedFile.size > 5 * 1024 * 1024) {
-        alert('L\'image est trop volumineuse. La taille maximale est de 5 Mo.');
-        return;
-      }
-      const newBook = await addBook(data);
-      if (!newBook.error) {
-        validate(true);
-      } else if (newBook.status === 401) {
-        alert('Votre session a expiré. Veuillez vous reconnecter.');
-        navigate(APP_ROUTES.SIGN_IN);
-      } else {
-        alert(newBook.message);
-      }
-    } else {
-      const updatedBook = await updateBook(data, data.id);
-      if (!updatedBook.error) {
-        navigate('/');
-      } else {
-        alert(updatedBook.message);
-      }
+      setErreur({ message: e.message, book: e.corps?.book });
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className={styles.Form}>
-      <input type="hidden" id="id" {...register('id')} />
-      <label htmlFor="title">
-        <p>Titre du livre</p>
-        <input type="text" id="title" {...register('title', { required: true })} />
-      </label>
-      <label htmlFor="author">
-        <p>Auteur</p>
-        <input type="text" id="author" {...register('author', { required: true })} />
-      </label>
-      <label htmlFor="year">
-        <p>Année de publication</p>
-        <input type="text" id="year" {...register('year', { required: true })} />
-      </label>
-      <label htmlFor="genre">
-        <p>Genre</p>
-        <input type="text" id="genre" {...register('genre', { required: true })} />
-      </label>
-      {book && (
-        <label htmlFor="rate">
-          <p>Note</p>
-          <div className={styles.Stars}>
-            {generateStarsInputs(rating, register, true)}
-          </div>
-        </label>
-      )}
-      <label htmlFor="file">
-        <p>Visuel</p>
-        <div className={styles.AddImage}>
-          {filePreview || book?.imageUrl ? (
-            <>
-              <img src={filePreview ?? book?.imageUrl} alt="preview" />
-              <p>Modifier</p>
-            </>
-          ) : (
-            <>
-              <img src={addFileIMG} alt="Add file" />
-              <p>Ajouter une image</p>
-            </>
-          )}
-
-        </div>
-        <input
-          {...register('file', { required: !book })}
+    <div className={styles.cadre}>
+      <div className={styles.apercu}>
+        <Livre book={{ title: title || 'Titre', author: author || 'Auteur', imageUrl: apercu ?? initial.imageUrl }} />
+      </div>
+      <form className="formulaire" onSubmit={handleSubmit(envoyer)} noValidate>
+        <Champ libelle="Titre" maxLength={200} autoComplete="off" erreur={errors.title} {...register('title', REQUIS)} />
+        <Champ libelle="Auteur" maxLength={120} autoComplete="off" erreur={errors.author} {...register('author', REQUIS)} />
+        <Champ libelle="Année de parution" inputMode="numeric" autoComplete="off" erreur={errors.year} {...register('year', REGLES_ANNEE)} />
+        <Champ libelle="Genre" erreur={errors.genre} {...register('genre', { required: 'Choisissez un genre.' })}>
+          <option value="">Choisir</option>
+          {genres.map((g) => <option key={g}>{g}</option>)}
+        </Champ>
+        <Champ
+          libelle={initial.imageUrl ? 'Changer la couverture (facultatif)' : 'Couverture (facultatif)'}
           type="file"
-          id="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept={FORMATS.join(',')}
+          erreur={errors.file}
+          {...register('file', { validate: verifierImage })}
         />
-      </label>
-      <button type="submit">Publier</button>
-    </form>
+        {erreur && (
+          <p className="erreur" role="alert">
+            {erreur.message}
+            {erreur.book && (
+            <>
+              {' '}
+              <Link to={`/livre/${erreur.book.id}`}>L’ouvrir</Link>
+            </>
+            )}
+          </p>
+        )}
+        <button className="button" type="submit" disabled={isSubmitting}>
+          {isSubmitting && 'Enregistrement…'}
+          {!isSubmitting && (book ? 'Enregistrer' : 'Ajouter ce livre')}
+        </button>
+      </form>
+    </div>
   );
 }
 
-BookForm.propTypes = {
-  book: PropTypes.shape({
-    id: PropTypes.string,
-    _id: PropTypes.string,
-    userId: PropTypes.string,
-    title: PropTypes.string,
-    author: PropTypes.string,
-    year: PropTypes.number,
-    imageUrl: PropTypes.string,
-    genre: PropTypes.string,
-    ratings: PropTypes.arrayOf(PropTypes.shape({
-      userId: PropTypes.string,
-      grade: PropTypes.number,
-    })),
-    averageRating: PropTypes.number,
-  }),
-  validate: PropTypes.func,
-};
-
-BookForm.defaultProps = {
-  book: null,
-  validate: null,
-};
-export default BookForm;
+const valeurs = PropTypes.shape({
+  id: PropTypes.string,
+  title: PropTypes.string,
+  author: PropTypes.string,
+  year: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  genre: PropTypes.string,
+  imageUrl: PropTypes.string,
+  coverId: PropTypes.number,
+});
+BookForm.propTypes = { book: valeurs, depart: valeurs };

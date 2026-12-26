@@ -1,0 +1,69 @@
+@font-face { font-family: "Libre Baskerville"; src: url("./fonts/libre-baskerville-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Libre Baskerville"; src: url("./fonts/libre-baskerville-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("./fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+
+:root {
+  --fond: #FAF8F4;
+  --surface: #EFEDE8;
+  --encre: #2B2118;
+  --encre-2: #6B5D4F;
+  --or: #8A5F1E;
+  --or-decor: #D9A963; /* jamais pour du texte */
+  --papier: #FFFDFA;
+  --bord: #94887A;
+  --filet: #DDD8CF;
+  --alerte: #9B2C1F;
+  --titre: "Libre Baskerville", Georgia, serif;
+  --texte: "DM Sans", system-ui, sans-serif;
+  --marge: clamp(20px, 6vw, 72px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--fond); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+html.verrou { overflow: hidden; }
+body { margin: 0; color: var(--encre); font: 400 1rem/1.5 var(--texte); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2, h3 { font-family: var(--titre); font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.2; letter-spacing: -.01em; }
+:focus-visible { outline: 2px solid var(--encre); outline-offset: 4px; border-radius: 2px; }
+
+#root { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+#root > main { flex: 1; outline: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px;
+  border: 1px solid var(--encre); border-radius: 4px; background: var(--encre); color: #fff;
+  font-weight: 500; text-decoration: none; transition: background-color .15s ease;
+}
+.button:hover { background: #46382B; }
+.button:disabled { opacity: .6; cursor: default; }
+.button-discret { background: none; color: var(--encre); border-color: var(--bord); }
+.button-discret:hover { background: rgb(43 33 24 / .06); }
+
+/* Bouton présenté comme un lien */
+.bouton-lien { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.bouton-lien:disabled { cursor: default; color: var(--encre-2); }
+.note-discrete { flex-basis: 100%; font-size: .9375rem; color: var(--encre-2); }
+.erreur, .note-discrete.erreur { color: var(--alerte); }
+
+/* Pages simples et formulaires */
+.content-container { width: 100%; max-width: 1384px; margin: 0 auto; padding: clamp(32px, 5vw, 64px) var(--marge) 96px; }
+.page-courte { max-width: calc(440px + 2 * var(--marge)); }
+.page-courte > * + * { margin-top: 24px; }
+.formulaire { display: grid; gap: 20px; }
+.champ-texte { display: grid; gap: 6px; font-size: .9375rem; color: var(--encre-2); }
+.champ-texte input, .champ-texte select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--bord); border-radius: 4px; background-color: var(--papier); color: var(--encre); font-size: 1rem; }
+.champ-texte ::file-selector-button { margin-right: 12px; padding: 4px 12px; border: 1px solid var(--bord); border-radius: 3px; background: var(--surface); color: var(--encre); font: inherit; font-size: .875rem; }
+.champ-texte [aria-invalid="true"] { border-color: var(--alerte); }
+.formulaire .button { justify-self: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
