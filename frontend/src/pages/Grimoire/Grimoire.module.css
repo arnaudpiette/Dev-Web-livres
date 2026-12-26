@@ -1,4 +1,4 @@
-.fond { background: var(--surface); overflow: clip; }
+.fond { overflow: clip; }
 .page { outline: none; }
 .demo { margin-top: 12px; font-size: .9375rem; color: var(--encre-2); }
 .page h1 + ul, .page > p + ul { margin-top: 56px; }

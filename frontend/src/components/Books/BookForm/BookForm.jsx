@@ -25,8 +25,11 @@ function verifierImage(fichiers) {
   return fichier.size <= 5 * 1024 * 1024 || 'L’image dépasse 5 Mo.';
 }
 
-/** Ajoute un livre, ou modifie `book` s'il existe déjà. `depart` : valeurs préremplies. */
-export default function BookForm({ book = undefined, depart = {} }) {
+/**
+ * Ajoute un livre, ou modifie `book` s'il existe déjà. `depart` : valeurs préremplies.
+ * `onTitre` est prévenu à chaque frappe dans le titre.
+ */
+export default function BookForm({ book = undefined, depart = {}, onTitre = undefined }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { expirer } = useSession();
@@ -52,6 +55,7 @@ export default function BookForm({ book = undefined, depart = {} }) {
   useEffect(() => { if (genres.length) setValue('genre', getValues('genre') || initial.genre || ''); }, [genres, setValue, getValues, initial.genre]);
 
   const [title, author, fichiers] = watch(['title', 'author', 'file']);
+  useEffect(() => { onTitre?.(title); }, [onTitre, title]);
   const fichier = verifierImage(fichiers) === true ? fichiers?.[0] : null;
   const apercu = useMemo(() => (fichier ? URL.createObjectURL(fichier) : null), [fichier]);
   useEffect(() => () => { if (apercu) URL.revokeObjectURL(apercu); }, [apercu]);
@@ -123,4 +127,4 @@ const valeurs = PropTypes.shape({
   imageUrl: PropTypes.string,
   coverId: PropTypes.number,
 });
-BookForm.propTypes = { book: valeurs, depart: valeurs };
+BookForm.propTypes = { book: valeurs, depart: valeurs, onTitre: PropTypes.func };

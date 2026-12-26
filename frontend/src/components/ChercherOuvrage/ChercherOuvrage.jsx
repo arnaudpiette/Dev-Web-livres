@@ -9,7 +9,7 @@ import styles from './ChercherOuvrage.module.css';
 const VIDE = { statut: 'repos', ouvrages: [], message: '' };
 
 /** Cherche un titre dans Open Library. La saisie à la main reste toujours proposée. */
-export default function ChercherOuvrage({ onChoix, onManuel }) {
+export default function ChercherOuvrage({ onChoix, onManuel, onSaisie }) {
   const { expirer } = useSession();
   const [q, setQ] = useState('');
   const [recherche, setRecherche] = useState(VIDE);
@@ -41,7 +41,7 @@ export default function ChercherOuvrage({ onChoix, onManuel }) {
     <div className={styles.recherche}>
       <div className="champ-texte">
         <label htmlFor="recherche-ouvrage">Titre du livre</label>
-        <input id="recherche-ouvrage" type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" maxLength={100} />
+        <input id="recherche-ouvrage" type="search" value={q} onChange={(e) => { setQ(e.target.value); onSaisie(e.target.value); }} autoComplete="off" maxLength={100} />
       </div>
       {annonce && <p className="note-discrete" role="status">{annonce}</p>}
       {statut === 'erreur' && <p className="erreur" role="alert">{message}</p>}
@@ -50,7 +50,7 @@ export default function ChercherOuvrage({ onChoix, onManuel }) {
           {ouvrages.map((ouvrage) => {
             const contenu = (
               <>
-                <span className={styles.vignette}><Livre book={ouvrage} /></span>
+                <span><Livre book={ouvrage} /></span>
                 <span>
                   <b>{ouvrage.title}</b>
                   <span>{[ouvrage.author, ouvrage.year].filter(Boolean).join(', ')}</span>
@@ -73,4 +73,8 @@ export default function ChercherOuvrage({ onChoix, onManuel }) {
   );
 }
 
-ChercherOuvrage.propTypes = { onChoix: PropTypes.func.isRequired, onManuel: PropTypes.func.isRequired };
+ChercherOuvrage.propTypes = {
+  onChoix: PropTypes.func.isRequired,
+  onManuel: PropTypes.func.isRequired,
+  onSaisie: PropTypes.func.isRequired,
+};

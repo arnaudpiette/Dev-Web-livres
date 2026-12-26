@@ -1,18 +1,19 @@
-/* Le blanc est celui de l'image : le titre semble posé dans la page. */
-.couverture { background: #fff; }
-/* L'image a déjà un peu de blanc sur les côtés : on le déduit, pour aligner les lettres sur les marges de la page. */
-.couverture picture { display: block; padding: 0 calc(var(--marge) - 1.4vw); }
+/* L’image occupe 70 % de la largeur utile, au centre. */
+.couverture { --large: calc((100vw - 2 * var(--marge)) * .7); }
+/* L'image a déjà un peu de blanc sur les côtés : on le déduit, pour aligner le texte sur les lettres. */
+.couverture picture { display: block; width: calc(var(--large) + 2vw); margin: 0 auto; }
 .image { width: 100%; height: auto; aspect-ratio: 1672 / 692; }
 @media (max-width: 699px) {
-  .couverture picture { padding: 0 calc(var(--marge) - 2.6vw); }
+  .couverture picture { width: calc(var(--large) + 3.6vw); }
   .image { aspect-ratio: 720 / 700; }
 }
 
-.invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; max-width: calc(1240px + 2 * var(--marge)); margin: 0 auto; padding: clamp(20px, 2.4vw, 40px) var(--marge) clamp(40px, 4.4vw, 72px); }
-.invitation > p { max-width: 17em; font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.25 var(--titre); letter-spacing: -.015em; text-wrap: balance; }
+.invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; width: var(--large); margin: 0 auto; padding: clamp(20px, 2.4vw, 40px) 0 clamp(24px, 3vw, 48px); }
+.invitation > p { flex: 1 1 10em; max-width: 17em; font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.25 var(--titre); letter-spacing: -.015em; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
 
-@media (max-width: 699px) {
-  .invitation { flex-direction: column; text-align: center; }
+@media (max-width: 1399px) {
+  .invitation > p { flex: none; }
+  .invitation { flex-direction: column; width: auto; padding-left: var(--marge); padding-right: var(--marge); text-align: center; }
   .actions { justify-content: center; }
 }

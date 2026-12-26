@@ -1,46 +1,46 @@
-didot.woff2 : bodoni-moda, réduit aux lettres et chiffres
+didot.woff2 : bodoni-moda, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 
-affiche.woff2 : anton, réduit aux lettres et chiffres
+affiche.woff2 : anton, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 
-egyptienne.woff2 : rokkitt, réduit aux lettres et chiffres
+egyptienne.woff2 : rokkitt, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2016 The Rokkit Project Authors (https://github.com/googlefonts/RokkittFont)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 
-anglaise.woff2 : pinyon-script, réduit aux lettres et chiffres
+anglaise.woff2 : pinyon-script, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2024 The Pinyon Project Authors (https://github.com/SorkinType/Pinyon)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 
-machine.woff2 : courier-prime, réduit aux lettres et chiffres
+machine.woff2 : courier-prime, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 
-garalde.woff2 : cormorant-garamond, réduit aux lettres et chiffres
+garalde.woff2 : cormorant-garamond, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 
-geometrique.woff2 : syne, réduit aux lettres et chiffres
+geometrique.woff2 : syne, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 
-filaire.woff2 : poiret-one, réduit aux lettres et chiffres
+filaire.woff2 : poiret-one, réduit aux lettres du français, aux chiffres et à la ponctuation
 Copyright 2011 The Poiret One Project Authors (https://github.com/alexeiva/poiretone)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

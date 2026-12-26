@@ -1,13 +1,12 @@
-.recherche { display: grid; gap: 16px; justify-items: start; }
+.recherche { display: grid; gap: 20px; justify-items: start; }
 .recherche > :global(.champ-texte), .liste { width: 100%; }
-.liste li + li { border-top: 1px solid var(--filet); }
-.liste button, .liste a { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 20px; width: 100%; padding: 14px 8px; border: 0; background: none; text-align: left; text-decoration: none; }
-.liste button:hover, .liste a:hover { background: var(--surface); }
-.liste :focus-visible { outline-offset: -2px; }
-.liste b { display: block; font: 400 1rem/1.4 var(--titre); }
-.liste b + span, .deja { display: block; margin-top: 2px; font-size: .9375rem; color: var(--encre-2); }
-.liste .deja { color: var(--or); }
-.vignette { display: block; }
-/* Illisible à cette taille : le titre est écrit à côté. */
-.vignette [data-face] b, .vignette [data-face] i { display: none; }
 .recherche input::-webkit-search-cancel-button { display: none; }
+
+.liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 40%), 1fr)); gap: 48px clamp(20px, 3.4vw, 48px); padding: 20px 0 28px; }
+.liste button, .liste a { display: grid; gap: 22px; width: 100%; padding: 0; border: 0; background: none; text-align: left; text-decoration: none; }
+.liste :focus-visible { outline-offset: 10px; }
+.liste [data-leve] { transition: transform .32s cubic-bezier(.2, .7, .2, 1); }
+.liste :is(button, a):is(:hover, :focus-visible) [data-leve] { transform: translate3d(0, -8px, 0); }
+.liste b { display: block; font: 400 1rem/1.4 var(--titre); }
+.liste b + span, .deja { display: block; margin-top: 4px; font-size: .9375rem; color: var(--encre-2); }
+.liste .deja { color: var(--or); }
