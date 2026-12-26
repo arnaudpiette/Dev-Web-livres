@@ -33,7 +33,7 @@ h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.2; letter-spacing:
 :focus-visible { outline: 2px solid var(--encre); outline-offset: 4px; border-radius: 2px; }
 
 #root { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
-#root > main { flex: 1; }
+#root > main { flex: 1; outline: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

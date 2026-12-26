@@ -1,4 +1,4 @@
-// Livres d'exemple pour la base locale. Couvertures servies par Open Library.
+// Catalogue de départ, pour la base locale et pour npm run demo. Les notes (grades) ne servent qu'en local.
 const c = (id) => (id ? `https://covers.openlibrary.org/b/id/${id}-L.jpg` : null);
 
 module.exports = [

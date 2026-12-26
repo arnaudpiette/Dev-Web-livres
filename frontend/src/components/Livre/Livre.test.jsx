@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import Livre from './Livre';
+import Livre, { alleger } from './Livre';
 import { couleurPlat, PLATS, TEXTE_PLAT } from './couleurs';
 
 const book = { title: 'La Marée basse', author: 'Inès Corvall', imageUrl: 'https://exemple.fr/a.webp' };
@@ -42,5 +42,15 @@ describe('Livre', () => {
 
   it('reste lisible sur tous les plats (AA)', () => {
     PLATS.forEach((plat) => expect(contraste(plat, TEXTE_PLAT)).toBeGreaterThanOrEqual(4.5));
+  });
+});
+
+describe('alleger', () => {
+  it('ne demande une taille réduite qu’à Cloudinary', () => {
+    const base = 'https://res.cloudinary.com/compte/image/upload/';
+    expect(alleger(`${base}v12/grimoire/a.webp`)).toBe(`${base}f_auto,q_auto,c_limit,w_600/v12/grimoire/a.webp`);
+    ['https://covers.openlibrary.org/b/id/1-L.jpg', 'http://localhost:4000/images/a.webp', 'blob:http://x/1'].forEach((url) => {
+      expect(alleger(url)).toBe(url);
+    });
   });
 });

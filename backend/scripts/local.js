@@ -7,11 +7,11 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const app = require('../app');
 const Book = require('../models/Book');
 const User = require('../models/User');
-const livres = require('./donnees-locales');
+const livres = require('./livres-de-base');
 
 // Compte local, sans valeur ailleurs que dans cette base temporaire.
 const COMPTE = { email: 'lecteur@exemple.fr', password: 'lecture-locale' };
-const PORT = 4000;
+const PORT = Number(process.env.PORT) || 4000;
 
 async function demarrer() {
   process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');

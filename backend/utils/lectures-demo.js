@@ -16,6 +16,21 @@ module.exports = [
     title: 'Fahrenheit 451', author: 'Ray Bradbury', etat: 'lu', date: '2026-03-09', note: 3, texte: 'De belles images, mais Montag change un peu vite à mon goût.',
   },
   {
+    title: 'Au revoir là-haut', author: 'Pierre Lemaitre', etat: 'lu', date: '2026-09-11', note: 5, texte: 'Édouard et ses masques. J’ai raté mon arrêt de bus deux soirs de suite.',
+  },
+  {
+    title: 'Stupeur et tremblements', author: 'Amélie Nothomb', etat: 'lu', date: '2026-07-02', note: 4, texte: 'Lu d’une traite dans le train. Drôle, puis plus du tout.',
+  },
+  {
+    title: 'La Nuit des temps', author: 'René Barjavel', etat: 'lu', date: '2026-04-18', note: 4, texte: 'Prêté par mon père, avec ses annotations dans les marges. Elles valent presque le livre.',
+  },
+  {
+    title: 'Sapiens', author: 'Yuval Noah Harari', etat: 'lu', date: '2026-01-25', note: 3, texte: 'La première moitié m’a passionné. La fin va trop vite pour me convaincre.',
+  },
+  {
+    title: 'Petit pays', author: 'Gaël Faye', etat: 'a-lire', date: null, texte: '',
+  },
+  {
     title: 'La Horde du Contrevent', author: 'Alain Damasio', etat: 'a-lire', date: null, texte: '',
   },
   {

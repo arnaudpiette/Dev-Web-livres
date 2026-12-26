@@ -13,12 +13,18 @@ export const livrePropType = PropTypes.shape({
 
 // Une couverture presque au format 2:3 est ajustée sans rien rogner : l'écart ne se voit pas,
 // alors qu'un titre coupé se voit. Les autres formats sont recadrés.
-const TOLERANCE = 0.12;
+const TOLERANCE = 0.14;
 function ajuster(e) {
   const img = e.currentTarget;
   const ecart = Math.abs(img.naturalWidth / img.naturalHeight / (2 / 3) - 1);
   img.style.objectFit = ecart <= TOLERANCE ? 'fill' : '';
 }
+
+/** Cloudinary rend l'image à la bonne taille, dans le format le plus léger que le navigateur accepte. */
+export const alleger = (url) => url.replace(
+  /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d)/,
+  '$1f_auto,q_auto,c_limit,w_600/',
+);
 
 /** Le plat du livre. Décoratif : le titre et l'auteur sont toujours écrits à côté. */
 export function Face({ book, prioritaire = false }) {
@@ -33,7 +39,7 @@ export function Face({ book, prioritaire = false }) {
     <span className={styles.face} data-face>
       {image ? (
         <img
-          src={image}
+          src={alleger(image)}
           alt=""
           width="400"
           height="600"

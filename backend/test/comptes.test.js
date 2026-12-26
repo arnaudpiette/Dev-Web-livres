@@ -8,7 +8,8 @@ const { originesAutorisees, verifierReglages } = require('../config/reglages');
 const Book = require('../models/Book');
 const Lecture = require('../models/Lecture');
 const User = require('../models/User');
-const donnees = require('../scripts/donnees-locales');
+const LECTURES = require('../utils/lectures-demo');
+const donnees = require('../scripts/livres-de-base');
 
 const poster = (url, corps) => request(app).post(`/api/auth/${url}`).send(corps);
 const COMPTE = { email: 'Lectrice@Exemple.fr', password: 'mot-de-passe' };
@@ -59,7 +60,7 @@ describe('compte démo', () => {
     const { body: { token } } = await demo().expect(200);
     const appel = (methode, url) => request(app)[methode](url).set('Authorization', `Bearer ${token}`);
     const { body: depart } = await appel('get', '/api/grimoire').expect(200);
-    assert.equal(depart.length, 8);
+    assert.equal(depart.length, LECTURES.length);
     assert.ok(depart.filter((l) => l.etat === 'lu').every((l) => l.book.myRating && l.texte && l.date));
 
     // Ne touche pas au catalogue ; ses ajouts ne sont vus que par lui.

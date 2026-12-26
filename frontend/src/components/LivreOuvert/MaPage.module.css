@@ -16,6 +16,7 @@
 .note input:focus-visible + svg { outline: 2px solid var(--encre); outline-offset: 3px; border-radius: 2px; }
 .champ { display: block; }
 .champ input, .champ textarea { width: 100%; border: 1px solid #94887A; border-radius: 4px; background: #fff; padding: 10px 12px; min-height: 44px; font-size: 1rem; }
+.champ input:focus-within { outline: 2px solid var(--encre); outline-offset: 4px; } /* aussi sur l’icône du calendrier */
 .lignes { flex: 1; display: flex; flex-direction: column; }
 .champ textarea { flex: 1; min-height: 88px; resize: none; line-height: 1.5; }
 .lien { min-height: 44px; padding: 0; border: 0; background: none; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; text-align: left; }

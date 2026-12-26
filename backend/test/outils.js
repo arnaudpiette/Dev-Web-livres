@@ -1,6 +1,7 @@
 // Base temporaire en mémoire : aucun test ne joint une base réelle.
 process.env.JWT_SECRET = 'secret-de-test-sans-valeur-ailleurs';
-delete process.env.CLOUDINARY_URL;
+// Les réglages de cet ordinateur ne doivent rien changer aux tests.
+['CLOUDINARY_URL', 'CORS_ORIGINS', 'DATABASE_URI', 'MONGODB_URI', 'NODE_ENV'].forEach((nom) => { delete process.env[nom]; });
 
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
