@@ -1,6 +1,7 @@
 // Lecture publique des livres. Les identifiants des votants et du propriétaire
 // sont transformés dans la base et n'en sortent jamais.
 const mongoose = require('mongoose');
+const { cleLivre } = require('./cle');
 
 const TAILLE_PAGE = 24;
 const TAILLE_MAX = 48;
@@ -14,6 +15,9 @@ const TRIS = {
 const VARIANTES = {
   a: 'aàáâãäå', c: 'cç', e: 'eèéêë', i: 'iìíîï', n: 'nñ', o: 'oòóôõö', u: 'uùúûü', y: 'yýÿ',
 };
+
+/** Les livres de tous, plus ceux que cette personne est seule à voir. */
+const visible = (userId) => ({ visiblePour: { $in: userId ? [null, userId] : [null] } });
 
 /** Expression qui ignore la casse, les accents, les ligatures et le type d'apostrophe. */
 function versExpression(texte) {
@@ -97,6 +101,7 @@ async function listerLivres(Book, query, userId) {
   const {
     filtre, tri, page, limite,
   } = lireRequete(query);
+  Object.assign(filtre, visible(userId));
   const [books, total] = await Promise.all([
     Book.aggregate([
       { $match: filtre },
@@ -116,11 +121,21 @@ async function listerLivres(Book, query, userId) {
 async function lireLivre(Book, id, userId) {
   if (!mongoose.isObjectIdOrHexString(id)) return null;
   const [book] = await Book.aggregate([
-    { $match: { _id: new mongoose.Types.ObjectId(String(id)) } },
+    { $match: { _id: new mongoose.Types.ObjectId(String(id)), ...visible(userId) } },
     { $set: calculs(userId) },
     { $project: PUBLIC },
   ]);
   return book ?? null;
 }
 
-module.exports = { listerLivres, lireLivre, versExpression };
+/** Livre déjà au catalogue sous le même titre et le même auteur. */
+async function trouverDoublon(Book, { title, author }, userId, saufId) {
+  const filtre = { cle: cleLivre(title, author), ...visible(userId) };
+  if (saufId) filtre._id = { $ne: saufId };
+  const trouve = await Book.findOne(filtre, '_id').lean();
+  return trouve ? lireLivre(Book, trouve._id, userId) : null;
+}
+
+module.exports = {
+  PUBLIC, calculs, listerLivres, lireLivre, trouverDoublon, versExpression, visible,
+};

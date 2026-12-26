@@ -1,47 +1,38 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { ouvrirDemo } = require('../utils/demo');
+const { ErreurHttp, estDoublon } = require('../utils/erreurs');
+const { lireIdentifiants } = require('../utils/validation');
+
+// Comparé quand l'adresse est inconnue, pour que la réponse prenne le même temps.
+const LEURRE = bcrypt.hashSync('leurre', 10);
+
+const session = (user) => ({
+  userId: user.id,
+  token: jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '24h' }),
+  demo: user.demo === true,
+});
 
 exports.signup = async (req, res) => {
+  const { email, password } = lireIdentifiants(req.body, true);
   try {
-    const hashedPassword = await bcrypt.hash(req.body.password, 10);
-
-    await User.create({
-      email: req.body.email,
-      password: hashedPassword,
-    });
-
-    res.status(201).json({ message: 'Utilisateur créé !' });
+    const user = await User.create({ email, password: await bcrypt.hash(password, 10) });
+    res.status(201).json(session(user));
   } catch (error) {
-    res.status(400).json({ error });
+    if (estDoublon(error)) throw new ErreurHttp(409, 'Un compte existe déjà avec cette adresse.');
+    throw error;
   }
 };
 
 exports.login = async (req, res) => {
-  try {
-    const user = await User.findOne({ email: req.body.email });
+  const { email, password } = lireIdentifiants(req.body);
+  const user = await User.findOne({ email });
+  const valide = await bcrypt.compare(password, user?.password ?? LEURRE);
+  if (!user || !valide) throw new ErreurHttp(401, 'Adresse e-mail ou mot de passe incorrect.');
+  res.json(session(user));
+};
 
-    if (!user) {
-      return res.status(401).json({ message: 'Paire identifiant/mot de passe incorrecte' });
-    }
-
-    const validPassword = await bcrypt.compare(req.body.password, user.password);
-
-    if (!validPassword) {
-      return res.status(401).json({ message: 'Paire identifiant/mot de passe incorrecte' });
-    }
-
-    const token = jwt.sign(
-      { userId: user._id.toString() },
-      process.env.JWT_SECRET,
-      { expiresIn: '24h' },
-    );
-
-    return res.status(200).json({
-      userId: user._id.toString(),
-      token,
-    });
-  } catch (error) {
-    return res.status(500).json({ error });
-  }
+exports.demo = async (req, res) => {
+  res.json(session(await ouvrirDemo()));
 };

@@ -1,221 +1,139 @@
-const fs = require('fs/promises');
-const path = require('path');
 const Book = require('../models/Book');
-const { listerLivres, lireLivre } = require('../utils/catalogue');
+const Lecture = require('../models/Lecture');
+const User = require('../models/User');
+const { listerLivres, lireLivre, trouverDoublon, visible } = require('../utils/catalogue');
+const { AJOUTS_MAX } = require('../utils/demo');
+const { ErreurHttp, estDoublon } = require('../utils/erreurs');
+const GENRES = require('../utils/genres');
+const { enregistrerCouverture, enregistrerImage, supprimerImage } = require('../utils/images');
+const { noter, retirerNote } = require('../utils/notes');
+const { chercherOuvrages } = require('../utils/openLibrary');
+const { lireCoverId, lireLivreEnvoye, lireNote } = require('../utils/validation');
 
-const getImagePath = (imageUrl) => {
-  const filename = path.basename(new URL(imageUrl).pathname);
-  return path.join(__dirname, '..', 'images', filename);
-};
+const introuvable = () => new ErreurHttp(404, 'Ce livre n’est plus au catalogue.');
+const base = (req) => `${req.protocol}://${req.get('host')}`;
 
-const deleteImage = async (imageUrl) => {
-  if (!imageUrl) return; // livre sans couverture
-
+/** Avec une image, le livre arrive en texte JSON dans un formulaire. */
+function lireCorps(req) {
+  if (typeof req.body?.book !== 'string') return req.body;
   try {
-    await fs.unlink(getImagePath(imageUrl));
-  } catch (error) {
-    if (error.code !== 'ENOENT') {
-      throw error;
-    }
+    return JSON.parse(req.body.book);
+  } catch {
+    throw new ErreurHttp(400, 'Demande illisible.');
   }
+}
+
+async function lireImage(req, corps) {
+  const coverId = lireCoverId(corps?.coverId);
+  if (req.file) return enregistrerImage(req.file.buffer, base(req));
+  return coverId ? enregistrerCouverture(coverId, base(req)) : null;
+}
+
+async function refuserDoublon(livre, userId, saufId) {
+  const book = await trouverDoublon(Book, livre, userId, saufId);
+  if (book) throw new ErreurHttp(409, 'Ce livre est déjà au catalogue.', { book });
+}
+
+async function enregistrer(book, livre, image, userId) {
+  try {
+    await book.save();
+  } catch (error) {
+    await supprimerImage(image?.imageId);
+    if (estDoublon(error)) await refuserDoublon(livre, userId, book._id);
+    throw error;
+  }
+}
+
+/** Le livre, seulement si cette personne l'a ajouté. */
+async function lireMien(id, userId) {
+  const vu = await lireLivre(Book, id, userId);
+  if (!vu) throw introuvable();
+  if (!vu.isOwner) throw new ErreurHttp(403, 'Seule la personne qui a ajouté ce livre peut le modifier.');
+  return Book.findById(id);
+}
+
+exports.getAllBooks = async (req, res) => {
+  res.json(await listerLivres(Book, req.query, req.auth?.userId));
 };
 
-const deleteUploadedImage = async (file) => {
-  if (file?.filename) {
-    await deleteImage(`http://localhost/images/${file.filename}`);
-  }
+exports.getGenres = async (req, res) => {
+  const presents = await Book.distinct('genre', visible(req.auth?.userId));
+  res.json({ presents: GENRES.filter((g) => presents.includes(g)), tous: GENRES });
+};
+
+exports.getOneBook = async (req, res) => {
+  const book = await lireLivre(Book, req.params.id, req.auth?.userId);
+  if (!book) throw introuvable();
+  res.json(book);
+};
+
+exports.chercherSuggestions = async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+  if (q.length < 3) throw new ErreurHttp(400, 'Tapez au moins trois lettres.');
+  const ouvrages = await chercherOuvrages(q);
+  res.json(await Promise.all(ouvrages.map(async (ouvrage) => ({
+    ...ouvrage,
+    book: await trouverDoublon(Book, ouvrage, req.auth.userId),
+  }))));
 };
 
 exports.createBook = async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ message: 'Image requise' });
-    }
+  const { userId } = req.auth;
+  const corps = lireCorps(req);
+  const livre = lireLivreEnvoye(corps);
+  await refuserDoublon(livre, userId);
 
-    const bookObject = JSON.parse(req.body.book);
-
-    const book = new Book({
-      title: bookObject.title,
-      author: bookObject.author,
-      year: Number(bookObject.year),
-      genre: bookObject.genre,
-      userId: req.auth.userId,
-      ratings: [],
-      averageRating: 0,
-      imageUrl: `${req.protocol}://${req.get('host')}/images/${req.file.filename}`,
-    });
-
-    await book.save();
-
-    return res.status(201).json({ message: 'Livre créé' });
-  } catch (error) {
-    await deleteUploadedImage(req.file).catch(() => {});
-    return res.status(400).json({ error });
+  const demo = await User.exists({ _id: userId, demo: true });
+  if (demo && await Book.countDocuments({ visiblePour: userId }) >= AJOUTS_MAX) {
+    throw new ErreurHttp(403, `Le compte démo est limité à ${AJOUTS_MAX} ajouts.`);
   }
+
+  const image = await lireImage(req, corps);
+  const book = new Book({
+    ...livre, ...image, userId, visiblePour: demo ? userId : null,
+  });
+  await enregistrer(book, livre, image, userId);
+  res.status(201).json(await lireLivre(Book, book._id, userId));
 };
 
 exports.updateBook = async (req, res) => {
-  let modificationSaved = false;
+  const { userId } = req.auth;
+  const book = await lireMien(req.params.id, userId);
+  const corps = lireCorps(req);
+  const livre = lireLivreEnvoye(corps);
+  await refuserDoublon(livre, userId, book._id);
 
-  try {
-    const bookObject = req.body.book
-      ? JSON.parse(req.body.book)
-      : req.body;
-    const book = await Book.findById(req.params.id);
-
-    if (!book) {
-      await deleteUploadedImage(req.file);
-      return res.status(404).json({ message: 'Livre introuvable' });
-    }
-
-    if (book.userId !== req.auth.userId) {
-      await deleteUploadedImage(req.file);
-      return res.status(403).json({
-        message: 'Vous ne pouvez pas modifier ce livre',
-      });
-    }
-
-    const updatedBook = {
-      title: bookObject.title,
-      author: bookObject.author,
-      year: Number(bookObject.year),
-      genre: bookObject.genre,
-    };
-
-    if (req.file) {
-      updatedBook.imageUrl = `${req.protocol}://${req.get('host')}/images/${req.file.filename}`;
-    }
-
-    await Book.updateOne(
-      { _id: req.params.id },
-      updatedBook,
-      { runValidators: true },
-    );
-    modificationSaved = true;
-
-    if (req.file) {
-      await deleteImage(book.imageUrl);
-    }
-
-    return res.status(200).json({ message: 'Livre modifié' });
-  } catch (error) {
-    if (!modificationSaved) {
-      await deleteUploadedImage(req.file).catch(() => {});
-    }
-    return res.status(400).json({ error });
-  }
+  const ancienne = book.imageId;
+  const image = await lireImage(req, corps);
+  book.set({ ...livre, ...(image && { imageId: undefined, ...image }) });
+  await enregistrer(book, livre, image, userId);
+  if (image) await supprimerImage(ancienne);
+  res.json(await lireLivre(Book, book._id, userId));
 };
 
 exports.deleteBook = async (req, res) => {
-  try {
-    const book = await Book.findById(req.params.id);
-
-    if (!book) {
-      return res.status(404).json({ message: 'Livre introuvable' });
-    }
-
-    if (book.userId !== req.auth.userId) {
-      return res.status(403).json({
-        message: 'Suppression non autorisée',
-      });
-    }
-
-    await deleteImage(book.imageUrl);
-    await Book.deleteOne({ _id: req.params.id });
-
-    return res.status(200).json({ message: 'Livre supprimé' });
-  } catch (error) {
-    return res.status(500).json({ error });
+  const { userId } = req.auth;
+  const book = await lireMien(req.params.id, userId);
+  if (await Lecture.exists({ bookId: book._id, userId: { $ne: userId } })) {
+    throw new ErreurHttp(409, 'Ce livre est dans le grimoire d’une autre personne. Il ne peut pas être supprimé.');
   }
+  await Book.deleteOne({ _id: book._id });
+  await Lecture.deleteMany({ bookId: book._id });
+  await supprimerImage(book.imageId);
+  res.json({ message: 'Livre supprimé.' });
 };
 
 exports.rateBook = async (req, res) => {
-  try {
-    const userId = req.auth.userId;
-    const grade = Number(req.body.rating);
-
-    if (!Number.isInteger(grade) || grade < 0 || grade > 5) {
-      return res.status(400).json({
-        message: 'La note doit être comprise entre 0 et 5',
-      });
-    }
-
-    const book = await Book.findOneAndUpdate(
-      {
-        _id: req.params.id,
-        'ratings.userId': { $ne: userId },
-      },
-      [
-        {
-          $set: {
-            ratings: {
-              $concatArrays: ['$ratings', [{ userId, grade }]],
-            },
-            averageRating: {
-              $avg: {
-                $concatArrays: [
-                  {
-                    $map: {
-                      input: '$ratings',
-                      as: 'rating',
-                      in: '$$rating.grade',
-                    },
-                  },
-                  [grade],
-                ],
-              },
-            },
-          },
-        },
-      ],
-      { new: true, updatePipeline: true },
-    );
-
-    if (book) {
-      return res.status(200).json(await lireLivre(Book, book._id, userId));
-    }
-
-    const bookExists = await Book.exists({ _id: req.params.id });
-
-    if (bookExists) {
-      return res.status(400).json({
-        message: 'Vous avez déjà noté ce livre',
-      });
-    }
-
-    return res.status(404).json({ message: 'Livre introuvable' });
-  } catch (error) {
-    return res.status(500).json({ error });
-  }
+  const { userId } = req.auth;
+  const grade = lireNote(req.body);
+  const book = await lireLivre(Book, req.params.id, userId);
+  if (!book || !await noter(book.id, userId, grade)) throw introuvable();
+  res.json(await lireLivre(Book, book.id, userId));
 };
 
-exports.getAllBooks = async (req, res, next) => {
-  try {
-    return res.status(200).json(await listerLivres(Book, req.query, req.auth?.userId));
-  } catch (error) {
-    return next(error);
-  }
-};
-
-exports.getGenres = async (req, res, next) => {
-  try {
-    const genres = await Book.distinct('genre');
-    return res.status(200).json(genres.sort((a, b) => a.localeCompare(b, 'fr')));
-  } catch (error) {
-    return next(error);
-  }
-};
-
-exports.getOneBook = async (req, res, next) => {
-  try {
-    const book = await lireLivre(Book, req.params.id, req.auth?.userId);
-
-    if (!book) {
-      return res.status(404).json({ message: 'Livre introuvable' });
-    }
-
-    return res.status(200).json(book);
-  } catch (error) {
-    return next(error);
-  }
+exports.unrateBook = async (req, res) => {
+  const { userId } = req.auth;
+  const book = await lireLivre(Book, req.params.id, userId);
+  if (!book || !await retirerNote(book.id, userId)) throw introuvable();
+  res.json(await lireLivre(Book, book.id, userId));
 };

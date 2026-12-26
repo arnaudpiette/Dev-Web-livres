@@ -2,17 +2,13 @@ const {
   after, before, describe, it,
 } = require('node:test');
 const assert = require('node:assert/strict');
-const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const request = require('supertest');
-const { MongoMemoryServer } = require('mongodb-memory-server');
-
-process.env.JWT_SECRET = 'secret-de-test';
-const app = require('../app');
+const { app, fermerBase, jetonDe, ouvrirBase } = require('./outils');
 const Book = require('../models/Book');
 
 const MOI = 'lectrice-1';
-const jeton = `Bearer ${jwt.sign({ userId: MOI }, process.env.JWT_SECRET)}`;
+const jeton = jetonDe(MOI);
 const livre = (title, author, genre, notes = [], userId = 'proprietaire-secret') => ({
   title,
   author,
@@ -24,11 +20,9 @@ const livre = (title, author, genre, notes = [], userId = 'proprietaire-secret')
 });
 const titres = (reponse) => reponse.body.books.map((b) => b.title);
 
-let base;
 let ids;
 before(async () => {
-  base = await MongoMemoryServer.create();
-  await mongoose.connect(base.getUri('test-catalogue'));
+  await ouvrirBase();
   const crees = await Book.create([
     livre('Les Misérables', 'Victor Hugo', 'Roman', [['votant-secret', 4], [MOI, 5]]),
     livre('L’Écume des jours', 'Boris Vian', 'Roman', [['votant-secret', 3]], MOI),
@@ -38,10 +32,7 @@ before(async () => {
   ], { ordered: true });
   ids = Object.fromEntries(crees.map((b) => [b.title, b.id]));
 });
-after(async () => {
-  await mongoose.disconnect();
-  await base.stop();
-});
+after(fermerBase);
 
 describe('confidentialité', () => {
   it('ne renvoie ni votants ni propriétaire, dans la liste comme dans le détail', async () => {
@@ -70,7 +61,7 @@ describe('confidentialité', () => {
   });
 
   it('ne renvoie pas les votants après une note', async () => {
-    const { text, body } = await request(app).post(`/api/books/${ids['Œdipe roi']}/rating`)
+    const { text, body } = await request(app).put(`/api/books/${ids['Œdipe roi']}/rating`)
       .set('Authorization', jeton).send({ rating: 4 }).expect(200);
     assert.doesNotMatch(text, /"ratings"|userId|lectrice-1/);
     assert.equal(body.myRating, 4);
@@ -123,7 +114,8 @@ describe('filtre, tri et pages', () => {
   });
   it('liste les genres', async () => {
     const { body } = await request(app).get('/api/books/genres').expect(200);
-    assert.deepEqual(body, ['Roman', 'Science-fiction', 'Théâtre']);
+    assert.deepEqual(body.presents, ['Roman', 'Science-fiction', 'Théâtre']);
+    assert.ok(body.tous.includes('Poésie'));
   });
 });
 
@@ -136,7 +128,7 @@ describe('livre inconnu', () => {
 
 describe('suppression', () => {
   it('supprime un livre sans couverture, seulement pour la personne qui l’a ajouté', async () => {
-    const [mien, autre] = await Book.create([livre('À moi', 'x', 'Test', [], MOI), livre('À un autre', 'x', 'Test')], { ordered: true });
+    const [mien, autre] = await Book.create([livre('À moi', 'x', 'Essai', [], MOI), livre('À un autre', 'x', 'Essai')], { ordered: true });
     await request(app).delete(`/api/books/${mien.id}`).expect(401);
     await request(app).delete(`/api/books/${autre.id}`).set('Authorization', jeton).expect(403);
     await request(app).delete(`/api/books/${mien.id}`).set('Authorization', jeton).expect(200);

@@ -3,6 +3,14 @@ require('dotenv').config();
 const http = require('http');
 const app = require('./app');
 const connectDatabase = require('./config/db');
+const { verifierReglages } = require('./config/reglages');
+
+try {
+  verifierReglages();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 const normalizePort = (value) => {
   const port = parseInt(value, 10);

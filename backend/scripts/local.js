@@ -15,10 +15,12 @@ const PORT = 4000;
 
 async function demarrer() {
   process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+  delete process.env.CLOUDINARY_URL;
   const base = await MongoMemoryServer.create();
   await mongoose.connect(base.getUri('grimoire-local'));
 
   const lecteur = await User.create({ email: COMPTE.email, password: await bcrypt.hash(COMPTE.password, 10) });
+  await User.create({ email: 'demo@exemple.fr', password: 'connexion-directe-impossible', demo: true });
   const debut = Date.now() - livres.length * 3600000;
   await Book.create(livres.map(({ grades, ...livre }, i) => ({
     ...livre,

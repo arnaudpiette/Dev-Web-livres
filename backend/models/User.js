@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const uniqueValidator = require('mongoose-unique-validator').default;
 
 const userSchema = mongoose.Schema({
   email: {
@@ -13,8 +12,12 @@ const userSchema = mongoose.Schema({
     type: String,
     required: true,
   },
+  demo: {
+    type: Boolean,
+  },
+  demoRestaureLe: {
+    type: Date,
+  },
 });
-
-userSchema.plugin(uniqueValidator);
 
 module.exports = mongoose.model('User', userSchema);
