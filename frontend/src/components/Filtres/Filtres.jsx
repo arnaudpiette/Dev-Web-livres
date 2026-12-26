@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import styles from './Filtres.module.css';
 
-export const TRIS = [['note', 'Mieux notés'], ['recent', 'Ajouts récents'], ['titre', 'Titre']];
+export const TRIS = [['note', 'Mieux notés'], ['recent', 'Plus récents'], ['titre', 'Titre']];
 
 export default function Filtres({
   q, genre, tri, genres, onChange,
