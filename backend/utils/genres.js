@@ -2,8 +2,10 @@
 module.exports = [
   'Roman',
   'Roman historique',
+  'Nouvelles',
   'Science-fiction',
   'Fantastique',
+  'Horreur',
   'Policier',
   'Récit',
   'Essai',
