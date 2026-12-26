@@ -1,10 +1,12 @@
 .page { height: 100%; overflow: auto; padding: clamp(22px, 9cqw, 44px); padding-left: clamp(26px, 11cqw, 52px); display: flex; flex-direction: column; gap: 22px; }
 .page h3 { font: 400 1.125rem/1.3 var(--titre); }
-.etats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--encre-2); border-radius: 4px; }
+.etats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--encre-2); border-radius: var(--rond); }
 .etats label { position: relative; cursor: pointer; }
 .etats label + label { border-left: 1px solid var(--encre-2); }
 .etats input, .note input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .etats span { display: grid; place-items: center; min-height: 44px; padding: 4px; font-size: .9375rem; text-align: center; }
+.etats label:first-child span { border-radius: var(--rond) 0 0 var(--rond); }
+.etats label:last-child span { border-radius: 0 var(--rond) var(--rond) 0; }
 .etats input:checked + span { background: var(--encre); color: #fff; }
 .etats input:focus-visible + span { outline: 2px solid var(--encre); outline-offset: 3px; }
 .lecture { display: flex; flex-direction: column; gap: 18px; flex: 1; animation: paraitre .2s ease-out; }
@@ -15,10 +17,10 @@
 .note svg { width: 26px; height: 26px; pointer-events: none; }
 .note input:focus-visible + svg { outline: 2px solid var(--encre); outline-offset: 3px; border-radius: 2px; }
 .champ { display: block; }
-.champ input, .champ textarea { width: 100%; border: 1px solid #94887A; border-radius: 4px; background: #fff; padding: 10px 12px; min-height: 44px; font-size: 1rem; }
-.champ input:focus-within { outline: 2px solid var(--encre); outline-offset: 4px; } /* aussi sur l’icône du calendrier */
+.champ input, .champ textarea { width: 100%; border: 1px solid #94887A; border-radius: var(--rond); background: #fff; padding: 10px 18px; min-height: 44px; font-size: 1rem; }
+.champ input:focus-within { outline: 2px solid var(--encre); outline-offset: -1px; } /* aussi sur l’icône du calendrier */
 .lignes { flex: 1; display: flex; flex-direction: column; }
-.champ textarea { flex: 1; min-height: 88px; resize: none; line-height: 1.5; }
+.champ textarea { flex: 1; border-radius: 22px; min-height: 88px; resize: none; line-height: 1.5; }
 .lien { min-height: 44px; padding: 0; border: 0; background: none; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .note .lien { margin-left: 10px; color: var(--encre-2); }
 .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin: auto 0 -12px; font-size: .875rem; color: var(--encre-2); }

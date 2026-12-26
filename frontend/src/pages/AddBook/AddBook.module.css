@@ -4,13 +4,5 @@
 .page { overflow-x: clip; padding-top: clamp(16px, 2.4vw, 32px); }
 .recherche, .fiche { margin-top: clamp(28px, 4vw, 56px); }
 
-/* Des lignes d'écriture plutôt que des cases. */
-.page :global(.champ-texte) :is(input:not([type="file"]), select) { padding: 8px 0; border: 0; border-bottom: 1px solid var(--bord); border-radius: 0; font-family: var(--titre); font-size: 1.125rem; }
-.page :global(.champ-texte) select {
-  appearance: none; cursor: pointer;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232B2118' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 2px center / 11px;
-}
-.page :global(.champ-texte) input[type="file"] { padding: 8px 0; border: 0; }
-.page :global(.champ-texte) :is(input:not([type="file"]), select):focus-visible { outline: none; border-bottom-color: var(--encre); box-shadow: 0 2px 0 var(--encre); }
-.page :global(.champ-texte) [aria-invalid="true"]:is(input, select) { border-bottom-color: var(--alerte); }
-.page .recherche :global(.champ-texte) input { border-bottom: 2px solid var(--encre); font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.3; }
+.page :global(.champ-texte) :is(input:not([type="file"]), select) { min-height: 52px; padding-left: 24px; font-family: var(--titre); }
+.page .recherche :global(.champ-texte) input { padding: clamp(12px, 1.6vw, 20px) clamp(24px, 3vw, 40px); border-color: var(--encre); font-size: clamp(1.375rem, 2.8vw, 2.125rem); line-height: 1.3; }
