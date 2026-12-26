@@ -32,9 +32,14 @@ const bookSchema = mongoose.Schema(
       required: true,
       trim: true,
     },
+    // Vide pour un livre sans couverture : l'interface dessine alors un livre uni.
     imageUrl: {
       type: String,
-      required: true,
+      default: null,
+    },
+    coverColor: {
+      type: String,
+      match: /^#[0-9a-f]{6}$/i,
     },
     year: {
       type: Number,

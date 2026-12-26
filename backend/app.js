@@ -29,7 +29,10 @@ app.use((error, req, res, next) => {
     return res.status(400).json({ message: error.message });
   }
 
-  return next(error);
+  if (res.headersSent) return next(error);
+
+  console.error(error);
+  return res.status(500).json({ message: 'Le serveur a rencontré un problème.' });
 });
 
 module.exports = app;

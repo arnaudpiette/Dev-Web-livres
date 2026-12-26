@@ -1,6 +1,7 @@
 const fs = require('fs/promises');
 const path = require('path');
 const Book = require('../models/Book');
+const { listerLivres, lireLivre } = require('../utils/catalogue');
 
 const getImagePath = (imageUrl) => {
   const filename = path.basename(new URL(imageUrl).pathname);
@@ -8,6 +9,8 @@ const getImagePath = (imageUrl) => {
 };
 
 const deleteImage = async (imageUrl) => {
+  if (!imageUrl) return; // livre sans couverture
+
   try {
     await fs.unlink(getImagePath(imageUrl));
   } catch (error) {
@@ -165,11 +168,11 @@ exports.rateBook = async (req, res) => {
           },
         },
       ],
-      { new: true },
+      { new: true, updatePipeline: true },
     );
 
     if (book) {
-      return res.status(200).json(book);
+      return res.status(200).json(await lireLivre(Book, book._id, userId));
     }
 
     const bookExists = await Book.exists({ _id: req.params.id });
@@ -186,18 +189,26 @@ exports.rateBook = async (req, res) => {
   }
 };
 
-exports.getAllBooks = async (req, res) => {
+exports.getAllBooks = async (req, res, next) => {
   try {
-    const books = await Book.find();
-    return res.status(200).json(books);
+    return res.status(200).json(await listerLivres(Book, req.query, req.auth?.userId));
   } catch (error) {
-    return res.status(500).json({ error });
+    return next(error);
   }
 };
 
-exports.getOneBook = async (req, res) => {
+exports.getGenres = async (req, res, next) => {
   try {
-    const book = await Book.findById(req.params.id);
+    const genres = await Book.distinct('genre');
+    return res.status(200).json(genres.sort((a, b) => a.localeCompare(b, 'fr')));
+  } catch (error) {
+    return next(error);
+  }
+};
+
+exports.getOneBook = async (req, res, next) => {
+  try {
+    const book = await lireLivre(Book, req.params.id, req.auth?.userId);
 
     if (!book) {
       return res.status(404).json({ message: 'Livre introuvable' });
@@ -205,18 +216,6 @@ exports.getOneBook = async (req, res) => {
 
     return res.status(200).json(book);
   } catch (error) {
-    return res.status(500).json({ error });
-  }
-};
-
-exports.getBestRatedBooks = async (req, res) => {
-  try {
-    const books = await Book.find()
-      .sort({ averageRating: -1 })
-      .limit(3);
-
-    return res.status(200).json(books);
-  } catch (error) {
-    return res.status(500).json({ error });
+    return next(error);
   }
 };

@@ -7,9 +7,9 @@ const optimizeImage = require('../middleware/sharp-config');
 
 const router = express.Router();
 
-router.get('/bestrating', bookController.getBestRatedBooks);
-router.get('/', bookController.getAllBooks);
-router.get('/:id', bookController.getOneBook);
+router.get('/genres', bookController.getGenres);
+router.get('/', auth.facultative, bookController.getAllBooks);
+router.get('/:id', auth.facultative, bookController.getOneBook);
 
 router.post(
   '/',
