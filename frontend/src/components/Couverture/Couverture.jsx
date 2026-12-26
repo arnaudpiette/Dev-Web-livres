@@ -22,14 +22,14 @@ export default function Couverture() {
     <header className={styles.couverture}>
       <h1 className="sr-only">Mon Vieux Grimoire, carnet de lecture</h1>
       <picture>
-        <source media={MOBILE} type="image/avif" sizes="100vw" srcSet={`${mobile480a} 480w, ${mobile720a} 720w`} />
-        <source media={MOBILE} type="image/webp" sizes="100vw" srcSet={`${mobile480w} 480w, ${mobile720w} 720w`} />
-        <source type="image/avif" sizes="100vw" srcSet={`${large960a} 960w, ${large1280a} 1280w, ${large1672a} 1672w`} />
+        <source media={MOBILE} type="image/avif" sizes="94vw" srcSet={`${mobile480a} 480w, ${mobile720a} 720w`} />
+        <source media={MOBILE} type="image/webp" sizes="94vw" srcSet={`${mobile480w} 480w, ${mobile720w} 720w`} />
+        <source type="image/avif" sizes="94vw" srcSet={`${large960a} 960w, ${large1280a} 1280w, ${large1672a} 1672w`} />
         <img
           className={styles.image}
           src={large1280w}
           srcSet={`${large960w} 960w, ${large1280w} 1280w, ${large1672w} 1672w`}
-          sizes="100vw"
+          sizes="94vw"
           width="1672"
           height="692"
           alt="« Mon Vieux Grimoire », écrit avec des piles de livres colorés."

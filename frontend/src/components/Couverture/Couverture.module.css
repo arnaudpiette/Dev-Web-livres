@@ -1,7 +1,12 @@
 /* Le blanc est celui de l'image : le titre semble posé dans la page. */
 .couverture { background: #fff; }
+/* L'image a déjà un peu de blanc sur les côtés : on le déduit, pour aligner les lettres sur les marges de la page. */
+.couverture picture { display: block; padding: 0 calc(var(--marge) - 1.4vw); }
 .image { width: 100%; height: auto; aspect-ratio: 1672 / 692; }
-@media (max-width: 699px) { .image { aspect-ratio: 720 / 700; } }
+@media (max-width: 699px) {
+  .couverture picture { padding: 0 calc(var(--marge) - 2.6vw); }
+  .image { aspect-ratio: 720 / 700; }
+}
 
 .invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; max-width: calc(1240px + 2 * var(--marge)); margin: 0 auto; padding: clamp(20px, 2.4vw, 40px) var(--marge) clamp(40px, 4.4vw, 72px); }
 .invitation > p { max-width: 17em; font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.25 var(--titre); letter-spacing: -.015em; text-wrap: balance; }
