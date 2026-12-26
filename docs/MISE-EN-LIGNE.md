@@ -2,6 +2,11 @@
 
 Le site va sur Vercel, l'API sur Render, la base sur MongoDB Atlas et les couvertures sur Cloudinary. Suivez l'ordre : chaque étape donne une adresse utile à la suivante.
 
+En ligne depuis le 26 décembre 2026 :
+
+- site : https://mon-vieux-grimoire-carnet.vercel.app
+- API : https://mon-vieux-grimoire-api-lcr8.onrender.com
+
 Les clés se collent seulement dans `backend/.env` et dans les tableaux de bord, jamais dans le code, un message ou une capture.
 
 ## 1. La base, sur Atlas
@@ -15,6 +20,8 @@ La base de la première version n'est pas touchée.
    ```
    mongodb+srv://UTILISATEUR:MOT_DE_PASSE@SERVEUR.mongodb.net/grimoire-refonte?retryWrites=true
    ```
+
+Si le mot de passe contient un caractère spécial, il s'écrit sous sa forme codée : `@` devient `%40`.
 
 La base se crée seule au premier enregistrement. Sans nom de base, ou avec celui de l'ancienne, le serveur refuse de démarrer.
 
@@ -36,11 +43,11 @@ La réponse attendue : 28 livres ajoutés et un compte démo prêt, avec 13 lect
 
 Le code doit d'abord être sur GitHub.
 
-1. **New > Blueprint**, puis choisissez le dépôt. Render lit `render.yaml`.
+1. **New > Blueprint**, puis choisissez le dépôt, ou collez son adresse publique. Render lit `render.yaml`.
 2. Renseignez les trois valeurs demandées :
    - `DATABASE_URI` : la même qu'à l'étape 3.
    - `CLOUDINARY_URL` : la même qu'à l'étape 3.
-   - `CORS_ORIGINS` : l'adresse prévue du site, par exemple `https://mon-vieux-grimoire.vercel.app`. Elle se corrige à l'étape 6.
+   - `CORS_ORIGINS` : l'adresse prévue du site, par exemple `https://mon-vieux-grimoire-carnet.vercel.app`. Elle se corrige à l'étape 6.
 
    `JWT_SECRET` est créé par Render.
 3. Dans le service, ouvrez **Connect > Outbound** et ajoutez les plages d'adresses affichées dans **Network Access** d'Atlas. Si le premier démarrage a échoué faute de cet accès, relancez-le avec **Manual Deploy**.
@@ -57,7 +64,14 @@ Les mises à jour suivantes se lancent à la main, avec **Manual Deploy**.
    - `VITE_SITE_URL` : l'adresse prévue du site.
 4. Lancez le déploiement.
 
-Ensuite, chaque envoi sur la branche principale met le site à jour. Les autres branches créent des aperçus, mais l'API les refuse : elle n'accepte que l'adresse du site.
+Le projet actuel n'est pas relié à GitHub : un envoi sur GitHub ne met donc pas le site à jour. Il se publie depuis la racine du dépôt, sur `main`, sans modification en attente :
+
+```bash
+vercel link --project mon-vieux-grimoire-carnet
+vercel deploy --prod
+```
+
+Si le projet est un jour relié à GitHub, chaque envoi sur la branche principale mettra le site à jour. Les autres branches créent des aperçus, mais l'API les refuse : elle n'accepte que l'adresse du site.
 
 ## 6. Accorder les adresses
 

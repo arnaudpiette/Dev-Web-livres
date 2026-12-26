@@ -52,7 +52,7 @@ Pour construire le site, `VITE_API_URL` et `VITE_SITE_URL` sont nécessaires (vo
 
 ## Mettre en ligne
 
-Le site est prévu pour Vercel et l'API pour Render. La marche à suivre est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md).
+Le site est en ligne : https://mon-vieux-grimoire-carnet.vercel.app. Il est hébergé sur Vercel et l'API sur Render. La marche à suivre est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md).
 
 ## Vérifier
 
