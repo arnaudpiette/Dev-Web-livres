@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const mongoose = require('mongoose');
 const connectDatabase = require('../config/db');
-const { verifierReglages } = require('../config/reglages');
+const { lireAdresse, verifierReglages } = require('../config/reglages');
 const Book = require('../models/Book');
 const Lecture = require('../models/Lecture');
 const User = require('../models/User');
@@ -20,8 +20,7 @@ const PROPRIETAIRE = 'catalogue'; // n'est le compte de personne : nul ne peut m
 const PAR_LOT = 4;
 
 function verifierImages() {
-  const { hostname } = new URL(process.env.DATABASE_URI.replace(/^mongodb(\+srv)?:/, 'http:').split(',')[0]);
-  const local = ['localhost', '127.0.0.1'].includes(hostname);
+  const local = lireAdresse(process.env.DATABASE_URI).hotes.every((hote) => /^(localhost|127\.0\.0\.1)(:|$)/.test(hote));
   if (!local && !lireCloudinary()) {
     throw new Error('CLOUDINARY_URL manque : sans elle, les couvertures resteraient sur cet ordinateur, invisibles en ligne.');
   }

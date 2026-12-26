@@ -50,6 +50,10 @@ Le serveur lit `DATABASE_URI`, et non `MONGODB_URI` comme la première version, 
 
 Pour construire le site, `VITE_API_URL` et `VITE_SITE_URL` sont nécessaires (voir `frontend/.env.example`), puis `npm run build`.
 
+## Mettre en ligne
+
+Le site est prévu pour Vercel et l'API pour Render. La marche à suivre est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md).
+
 ## Vérifier
 
 ```bash

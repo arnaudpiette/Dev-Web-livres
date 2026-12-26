@@ -103,13 +103,24 @@ describe('réglages', () => {
     Object.assign(process.env, env);
     try { return faire(); } finally { process.env = avant; }
   };
-  const bon = { DATABASE_URI: 'mongodb://neuve', JWT_SECRET: 'x'.repeat(40) };
+  const bon = { DATABASE_URI: 'mongodb+srv://moi:mdp@serveur.net/neuve?w=majority', JWT_SECRET: 'x'.repeat(40) };
 
   it('refuse de démarrer sans base neuve ou en production incomplète', () => {
     avec(bon, () => assert.doesNotThrow(verifierReglages));
     avec({ ...bon, MONGODB_URI: bon.DATABASE_URI }, () => assert.throws(verifierReglages, /première version/));
+    avec({ ...bon, MONGODB_URI: 'mongodb+srv://autre:mdp2@Serveur.net/neuve' }, () => assert.throws(verifierReglages, /première version/));
+    avec({ ...bon, MONGODB_URI: 'mongodb+srv://moi:mdp@serveur.net/ancienne' }, () => assert.doesNotThrow(verifierReglages));
+    avec({ ...bon, DATABASE_URI: 'mongodb+srv://moi:mdp@serveur.net/test', MONGODB_URI: 'mongodb+srv://moi:mdp@serveur.net' }, () => assert.throws(verifierReglages, /première version/));
+    ['mongodb+srv://moi:mdp@serveur.net', 'mongodb+srv://moi:mdp@serveur.net/?appName=x', 'serveur.net/neuve'].forEach((DATABASE_URI) => {
+      avec({ ...bon, DATABASE_URI }, () => assert.throws(verifierReglages, /nom de la base/));
+    });
     avec({ ...bon, JWT_SECRET: 'court' }, () => assert.throws(verifierReglages, /JWT_SECRET/));
     avec({ ...bon, NODE_ENV: 'production' }, () => assert.throws(verifierReglages, /CORS_ORIGINS[\s\S]*CLOUDINARY_URL/));
+  });
+
+  it('répond à la vérification de l’hébergeur', async () => {
+    const reponse = await request(app).get('/api/sante');
+    assert.deepEqual([reponse.status, reponse.body], [200, { ok: true }]);
   });
 
   it('n’ouvre l’API qu’au site', async () => {
