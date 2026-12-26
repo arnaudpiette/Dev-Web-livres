@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import {
+  useCallback, useEffect, useRef, useState,
+} from 'react';
 import { chercherLivres } from './api';
 
 const VIDE = {
@@ -24,17 +26,26 @@ export default function useCatalogue({ q, genre, tri }, cleUtilisateur) {
     return () => controle.abort();
   }, [q, genre, tri, cleUtilisateur, essai]);
 
+  const cle = useRef('');
+  cle.current = [q, genre, tri, cleUtilisateur, essai].join('|');
+
   const recharger = useCallback(() => setEssai((n) => n + 1), []);
+
+  const remplacer = useCallback((book) => setDonnees((d) => ({
+    ...d, books: d.books.map((b) => (b.id === book.id ? book : b)),
+  })), []);
 
   const chargerSuite = async () => {
     const origine = donnees;
+    const demande = cle.current;
     setSuite('charge');
     try {
       const d = await chercherLivres({
         q, genre, tri, page: origine.page + 1,
       });
       setDonnees((actuel) => {
-        if (actuel !== origine) return actuel; // les filtres ont changé entre-temps
+        // Les filtres ont changé entre-temps.
+        if (actuel.page !== origine.page || cle.current !== demande) return actuel;
         const connus = new Set(actuel.books.map((b) => b.id));
         return { ...d, books: [...actuel.books, ...d.books.filter((b) => !connus.has(b.id))] };
       });
@@ -45,6 +56,6 @@ export default function useCatalogue({ q, genre, tri }, cleUtilisateur) {
   };
 
   return {
-    ...donnees, statut, suite, recharger, chargerSuite,
+    ...donnees, statut, suite, recharger, remplacer, chargerSuite,
   };
 }

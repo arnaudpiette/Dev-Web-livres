@@ -1,52 +1,76 @@
-import { useState } from 'react';
+/* eslint-disable react/jsx-props-no-spreading */
+import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Navigate } from 'react-router-dom';
-import { connecter, inscrire } from '../../lib/api';
+import { useForm } from 'react-hook-form';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import BoutonDemo from '../../components/BoutonDemo';
+import Champ from '../../components/Champ';
+import { connecter as demanderSession, inscrire } from '../../lib/api';
+import { derniere } from '../../lib/attente';
+import { useSession } from '../../lib/SessionContext';
+import useAttenteLongue from '../../lib/useAttenteLongue';
 import { APP_ROUTES } from '../../utils/constants';
 
-/** Connexion et inscription. La mise en page en deux modes arrive à l'étape 6. */
-export default function SignIn({ connecte, onConnexion }) {
-  const [message, setMessage] = useState('');
-  const [envoi, setEnvoi] = useState(false);
-  if (connecte) return <Navigate to={APP_ROUTES.GRIMOIRE} replace />;
+const REGLES = {
+  email: {
+    required: 'Indiquez votre adresse e-mail.',
+    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Vérifiez l’adresse, par exemple nom@exemple.fr.' },
+  },
+  connexion: { required: 'Indiquez votre mot de passe.' },
+  inscription: { required: 'Choisissez un mot de passe.', minLength: { value: 8, message: 'Il faut au moins 8 caractères.' } },
+};
 
-  const envoyer = async (e) => {
-    e.preventDefault();
-    const { email, password } = Object.fromEntries(new FormData(e.currentTarget));
-    const inscription = e.nativeEvent.submitter?.value === 'inscription';
-    setEnvoi(true);
-    setMessage('');
+export default function SignIn({ inscription = false }) {
+  const { user, connecter } = useSession();
+  const { state } = useLocation();
+  const [attendue] = useState(derniere);
+  const [erreur, setErreur] = useState('');
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
+  const longue = useAttenteLongue(isSubmitting);
+  const titre = inscription ? 'Créer un compte' : 'Se connecter';
+
+  useEffect(() => { document.title = `${titre}, Mon Vieux Grimoire`; }, [titre]);
+
+  if (user) {
+    const suite = state?.retour ?? (attendue ? `/livre/${attendue.id}` : APP_ROUTES.GRIMOIRE);
+    return <Navigate to={suite} replace />;
+  }
+
+  const envoyer = async (identifiants) => {
+    setErreur('');
     try {
-      if (inscription) await inscrire({ email, password });
-      onConnexion(await connecter({ email, password }));
-    } catch (erreur) {
-      setMessage(inscription && erreur.statut === 400
-        ? 'Ce compte n’a pas pu être créé. Cette adresse est peut-être déjà utilisée.'
-        : erreur.message);
-      setEnvoi(false);
+      connecter(await (inscription ? inscrire : demanderSession)(identifiants));
+    } catch (e) {
+      setErreur(e.message);
     }
   };
 
   return (
     <main className="content-container page-courte">
-      <h1>Se connecter</h1>
-      <form className="formulaire" onSubmit={envoyer}>
-        <label htmlFor="email">
-          Adresse e-mail
-          <input id="email" name="email" type="email" autoComplete="email" required />
-        </label>
-        <label htmlFor="password">
-          Mot de passe
-          <input id="password" name="password" type="password" autoComplete="current-password" required />
-        </label>
-        {message && <p className="erreur" role="alert">{message}</p>}
-        <div className="actions">
-          <button className="button" type="submit" value="connexion" disabled={envoi}>Se connecter</button>
-          <button className="button button-discret" type="submit" value="inscription" disabled={envoi}>Créer un compte</button>
-        </div>
+      <h1>{titre}</h1>
+      {attendue && <p>{`Votre page sur « ${attendue.title} » vous attend. Elle sera enregistrée juste après.`}</p>}
+      <form className="formulaire" onSubmit={handleSubmit(envoyer)} noValidate>
+        <Champ libelle="Adresse e-mail" type="email" autoComplete="email" erreur={errors.email} {...register('email', REGLES.email)} />
+        <Champ
+          libelle={inscription ? 'Mot de passe, 8 caractères au moins' : 'Mot de passe'}
+          type="password"
+          autoComplete={inscription ? 'new-password' : 'current-password'}
+          erreur={errors.password}
+          {...register('password', inscription ? REGLES.inscription : REGLES.connexion)}
+        />
+        {erreur && <p className="erreur" role="alert">{erreur}</p>}
+        <button className="button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Un instant…' : titre}</button>
+        {longue && <p className="note-discrete" role="status">Le serveur se réveille, cela peut prendre une minute.</p>}
       </form>
+      <p>
+        {inscription ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
+        <Link to={inscription ? APP_ROUTES.SIGN_IN : APP_ROUTES.SIGN_UP} state={state} replace>
+          {inscription ? 'Se connecter' : 'Créer un compte'}
+        </Link>
+      </p>
+      {!inscription && !attendue && <BoutonDemo />}
     </main>
   );
 }
 
-SignIn.propTypes = { connecte: PropTypes.bool.isRequired, onConnexion: PropTypes.func.isRequired };
+SignIn.propTypes = { inscription: PropTypes.bool };

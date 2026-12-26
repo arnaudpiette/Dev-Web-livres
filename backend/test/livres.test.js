@@ -126,7 +126,7 @@ describe('Open Library', () => {
   const docs = [{
     title: 'The Plague', author_name: ['Albert Camus'], first_publish_year: 1942, cover_i: 1,
     editions: { docs: [{ title: 'la peste', cover_i: 2, language: ['fre'] }] },
-  }, { title: 'Sans auteur' }];
+  }, { title: 'LA PESTE', author_name: ['Albert [pseud.] Camus'], first_publish_year: 2009 }, { title: 'Sans auteur' }];
 
   it('propose l’édition française et signale les livres déjà au catalogue', async (t) => {
     const existant = await appel('post', '/api/books').send({ ...DUNE, title: 'La Peste', author: 'Albert Camus' }).expect(201);

@@ -9,6 +9,7 @@ import { couleurPlat } from '../Livre/couleurs';
 import Etoiles from '../Etoiles/Etoiles';
 import { moyenneLongue } from '../../lib/textes';
 import { creerMouvement } from '../../lib/mouvement';
+import useMaPage from '../../lib/useMaPage';
 import MaPage from './MaPage';
 import MenuProprietaire from './MenuProprietaire';
 import { geometrie, pieger } from './outils';
@@ -28,7 +29,7 @@ function majPage() {
 const fiche = (id) => document.querySelector(`[data-fiche="${id}"]`);
 
 export default function LivreOuvert({
-  book, ouvert, onFermer, onFerme, onSupprime,
+  book, ouvert, onFermer, onFerme, onSupprime, pageInitiale = undefined, onPage = undefined, onLivre = undefined,
 }) {
   const scene = useRef(null);
   const mouvement = useRef(null);
@@ -36,7 +37,7 @@ export default function LivreOuvert({
   const onFermeRef = useRef(onFerme);
   onFermeRef.current = onFerme;
   const [enColonne, setEnColonne] = useState(() => window.matchMedia(COLONNE).matches);
-  const [page, setPage] = useState({});
+  const gestion = useMaPage(book, { initiale: pageInitiale, onPage, onLivre });
 
   const placer = useCallback(() => {
     const el = scene.current;
@@ -126,7 +127,7 @@ export default function LivreOuvert({
       }
       mouvement.current.fermer();
       majPage();
-      if (!ouverts.size) (fiche(book.id) ?? document.getElementById('catalogue'))?.focus({ preventScroll: true });
+      if (!ouverts.size) (fiche(book.id) ?? document.querySelector('[data-repli]'))?.focus({ preventScroll: true });
     }
   }, [ouvert, book.id]);
 
@@ -137,7 +138,7 @@ export default function LivreOuvert({
     return () => document.removeEventListener('keydown', surTouche);
   }, [ouvert, onFermer]);
 
-  const maPage = <MaPage valeur={page} onChange={(plus) => setPage((p) => ({ ...p, ...plus }))} />;
+  const maPage = <MaPage maPage={gestion} />;
   const classes = [styles.scene, enColonne && styles.colonne, !ouvert && styles.ferme].filter(Boolean).join(' ');
 
   return createPortal(
@@ -204,4 +205,7 @@ LivreOuvert.propTypes = {
   onFermer: PropTypes.func.isRequired,
   onFerme: PropTypes.func.isRequired,
   onSupprime: PropTypes.func.isRequired,
+  pageInitiale: PropTypes.shape({ etat: PropTypes.string }),
+  onPage: PropTypes.func,
+  onLivre: PropTypes.func,
 };

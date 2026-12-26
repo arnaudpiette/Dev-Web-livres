@@ -10,7 +10,9 @@ const SURVOL = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: 
 const survolPossible = () => window.matchMedia?.(SURVOL).matches ?? false;
 
 /** Livres posés sur la surface. Chaque lien ouvre le livre par-dessus la page courante. */
-export default function Grille({ books, occupee = false }) {
+export default function Grille({
+  books, occupee = false, racine = '/livre', legende = undefined,
+}) {
   const { search } = useLocation();
   // Les lettres d'un livre ne sont créées qu'à son premier survol.
   const [eveilles, setEveilles] = useState(() => new Set());
@@ -34,17 +36,17 @@ export default function Grille({ books, occupee = false }) {
         <li key={book.id}>
           <Link
             className={styles.fiche}
-            to={{ pathname: `/livre/${book.id}`, search }}
+            to={{ pathname: `${racine}/${book.id}`, search }}
             state={{ depuisCatalogue: true }}
             data-fiche={book.id}
             onPointerEnter={() => eveiller(book.id)}
             onFocus={() => eveiller(book.id)}
           >
             <Livre book={book} prioritaire={i < 4} eclat={eveilles.has(book.id)} />
-            <span className={styles.legende}>
+            <span className={styles.legende} data-legende>
               <b>{book.title}</b>
               <span>{book.author}</span>
-              <span>{moyenneCourte(book)}</span>
+              {legende ? legende(book) : <span>{moyenneCourte(book)}</span>}
             </span>
           </Link>
         </li>
@@ -61,4 +63,9 @@ export function GrilleEnAttente() {
   );
 }
 
-Grille.propTypes = { books: PropTypes.arrayOf(livrePropType).isRequired, occupee: PropTypes.bool };
+Grille.propTypes = {
+  books: PropTypes.arrayOf(livrePropType).isRequired,
+  occupee: PropTypes.bool,
+  racine: PropTypes.string,
+  legende: PropTypes.func,
+};

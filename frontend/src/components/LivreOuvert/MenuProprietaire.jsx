@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { supprimerLivre } from '../../lib/api';
+import { useSession } from '../../lib/SessionContext';
 import styles from './MenuProprietaire.module.css';
 
 /** Modifier et supprimer, réservés à la personne qui a ajouté le livre. */
 export default function MenuProprietaire({ book, onSupprime }) {
   const [vue, setVue] = useState('ferme'); // ferme, menu, confirmer, envoi
   const [erreur, setErreur] = useState('');
+  const { expirer } = useSession();
   const racine = useRef(null);
   const bouton = useRef(null);
 
@@ -24,7 +26,8 @@ export default function MenuProprietaire({ book, onSupprime }) {
       await supprimerLivre(book.id);
       onSupprime();
     } catch (e) {
-      setErreur(e.statut === 401 ? 'Votre session a expiré. Reconnectez-vous pour supprimer ce livre.' : e.message);
+      if (e.statut === 401) { expirer(); return; }
+      setErreur(e.message);
       setVue('confirmer');
     }
   };

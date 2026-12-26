@@ -1,0 +1,6 @@
+.cadre { display: grid; gap: 40px; }
+.apercu { width: 150px; }
+@media (min-width: 700px) {
+  .cadre { grid-template-columns: 240px minmax(0, 440px); gap: clamp(48px, 8vw, 96px); align-items: start; }
+  .apercu { width: auto; position: sticky; top: 40px; }
+}

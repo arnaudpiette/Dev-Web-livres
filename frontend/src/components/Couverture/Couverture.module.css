@@ -3,6 +3,5 @@
 @media (max-width: 699px) { .image { height: min(50svh, 86vw); } }
 
 .invitation { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: clamp(32px, 5vw, 56px) var(--marge) clamp(40px, 6vw, 72px); text-align: center; }
-.invitation p { font: 400 clamp(1.375rem, 3.2vw, 2rem)/1.3 var(--titre); letter-spacing: -.01em; text-wrap: balance; }
+.invitation > p { font: 400 clamp(1.375rem, 3.2vw, 2rem)/1.3 var(--titre); letter-spacing: -.01em; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; }
-.actions a:not(:global(.button)) { padding: 10px 0; }

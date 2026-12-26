@@ -1,3 +1,4 @@
+const { cleLivre } = require('./cle');
 const { ErreurHttp } = require('./erreurs');
 const { adresseCouverture } = require('./images');
 
@@ -12,8 +13,10 @@ function versSuggestion(doc) {
   const edition = doc.editions?.docs?.[0];
   const francaise = edition?.language?.includes('fre') ? edition : null;
   const title = francaise?.title ?? doc.title;
-  const author = doc.author_name?.[0];
-  if (typeof title !== 'string' || typeof author !== 'string') return null;
+  const auteur = doc.author_name?.[0];
+  if (typeof title !== 'string' || !title || typeof auteur !== 'string') return null;
+  const author = auteur.replace(/\s*\[[^\]]*\]/g, '').trim(); // « Emile [pseud.] Ajar »
+  if (!author) return null;
   const coverId = [francaise?.cover_i, doc.cover_i].find((id) => Number.isSafeInteger(id) && id > 0) ?? null;
   return {
     title: title[0].toUpperCase() + title.slice(1),
@@ -45,7 +48,13 @@ async function chercherOuvrages(q) {
     throw new ErreurHttp(503, 'Open Library ne répond pas. Vous pouvez saisir le livre vous-même.');
   }
 
-  const resultats = docs.map(versSuggestion).filter(Boolean);
+  // Le même livre a souvent plusieurs fiches : seule la plus pertinente est gardée.
+  const parCle = new Map();
+  docs.map(versSuggestion).filter(Boolean).forEach((ouvrage) => {
+    const id = cleLivre(ouvrage.title, ouvrage.author);
+    if (!parCle.has(id)) parCle.set(id, ouvrage);
+  });
+  const resultats = [...parCle.values()];
   if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
   cache.set(cle, { resultats, expire: Date.now() + DUREE_CACHE });
   return resultats;

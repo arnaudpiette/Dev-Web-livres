@@ -1,15 +1,17 @@
 import { API_ROUTES } from '../utils/constants';
+import { lireJeton } from './session';
 
 export class ErreurApi extends Error {
-  constructor(message, statut = 0) {
+  constructor(message, statut = 0, corps = null) {
     super(message);
     this.name = 'ErreurApi';
     this.statut = statut; // 0 : le serveur n'a pas répondu
+    this.corps = corps;
   }
 }
 
 async function appeler(url, options = {}) {
-  const token = localStorage.getItem('token');
+  const token = lireJeton();
   let reponse;
   try {
     reponse = await fetch(url, {
@@ -21,7 +23,7 @@ async function appeler(url, options = {}) {
     throw new ErreurApi('Le serveur ne répond pas.');
   }
   const corps = await reponse.json().catch(() => null);
-  if (!reponse.ok) throw new ErreurApi(corps?.message ?? 'Le serveur a rencontré un problème.', reponse.status);
+  if (!reponse.ok) throw new ErreurApi(corps?.message ?? 'Le serveur a rencontré un problème.', reponse.status, corps);
   return corps;
 }
 
@@ -38,12 +40,23 @@ export const lireGenres = (signal) => appeler(`${API_ROUTES.BOOKS}/genres`, { si
 export const lireLivre = (id, signal) => appeler(`${API_ROUTES.BOOKS}/${encodeURIComponent(id)}`, { signal });
 export const supprimerLivre = (id) => appeler(`${API_ROUTES.BOOKS}/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
-const envoyerJson = (url, method, corps) => appeler(url, {
-  method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps),
+const envoyerJson = (url, method, corps, options) => appeler(url, {
+  ...options, method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps),
 });
 
 export const connecter = (identifiants) => envoyerJson(API_ROUTES.SIGN_IN, 'POST', identifiants);
 export const inscrire = (identifiants) => envoyerJson(API_ROUTES.SIGN_UP, 'POST', identifiants);
+export const ouvrirDemo = () => appeler(API_ROUTES.DEMO, { method: 'POST' });
+
+export const lireGrimoire = (signal) => appeler(API_ROUTES.GRIMOIRE, { signal });
+export const lirePage = (id, signal) => appeler(`${API_ROUTES.GRIMOIRE}/${id}`, { signal });
+export const retirerPage = (id) => appeler(`${API_ROUTES.GRIMOIRE}/${id}`, { method: 'DELETE' });
+export const enregistrerPage = (id, page, options) => envoyerJson(`${API_ROUTES.GRIMOIRE}/${id}`, 'PUT', page, options);
+export const enregistrerNote = (id, note, options) => (note
+  ? envoyerJson(`${API_ROUTES.BOOKS}/${id}/rating`, 'PUT', { rating: note }, options)
+  : appeler(`${API_ROUTES.BOOKS}/${id}/rating`, { method: 'DELETE', ...options }));
+
+export const chercherOuvrages = (q, signal) => appeler(`${API_ROUTES.BOOKS}/suggestions?${new URLSearchParams({ q })}`, { signal });
 
 /** Crée un livre, ou modifie celui dont on donne l'identifiant. */
 export function enregistrerLivre({ image, ...livre }, id) {

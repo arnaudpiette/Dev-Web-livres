@@ -18,4 +18,11 @@
 .champ input, .champ textarea { width: 100%; border: 1px solid #94887A; border-radius: 4px; background: #fff; padding: 10px 12px; min-height: 44px; font-size: 1rem; }
 .lignes { flex: 1; display: flex; flex-direction: column; }
 .champ textarea { flex: 1; min-height: 88px; resize: none; line-height: 1.5; }
-.statut { min-height: 1.5em; font-size: .875rem; color: var(--encre-2); }
+.lien { min-height: 44px; padding: 0; border: 0; background: none; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.note .lien { margin-left: 10px; color: var(--encre-2); }
+.bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin: auto 0 -12px; font-size: .875rem; color: var(--encre-2); }
+.bas .lien { margin-left: auto; }
+.confirmer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin: auto 0 -12px; font-size: .875rem; }
+.confirmer p { flex: 1 1 100%; }
+.invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: auto; font-size: .9375rem; }
+.invite p { flex: 1 1 150px; }

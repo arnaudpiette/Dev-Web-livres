@@ -7,7 +7,7 @@
 .fiche:focus-visible { outline-offset: 10px; }
 .legende { position: relative; display: block; margin-top: 26px; }
 .legende b { display: block; font: 400 .9375rem/1.4 var(--titre); text-wrap: balance; overflow-wrap: break-word; }
-.legende span { display: block; margin-top: 4px; font-size: .875rem; color: var(--encre-2); }
+.legende > span { display: block; margin-top: 4px; font-size: .875rem; color: var(--encre-2); }
 
 /* Le livre parti au centre laisse sa place vide ; il reprend son survol une fois revenu. */
 .fiche[data-absent] [data-leve] { visibility: hidden; }

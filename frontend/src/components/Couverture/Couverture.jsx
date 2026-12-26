@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useSession } from '../../lib/SessionContext';
+import BoutonDemo from '../BoutonDemo';
 import { APP_ROUTES } from '../../utils/constants';
 import large960a from '../../images/hero/large-960.avif';
 import large1280a from '../../images/hero/large-1280.avif';
@@ -17,6 +19,7 @@ import styles from './Couverture.module.css';
 const MOBILE = '(max-width: 699px)';
 
 export default function Couverture() {
+  const { user } = useSession();
   return (
     <header>
       <h1 className="sr-only">Mon Vieux Grimoire, carnet de lecture</h1>
@@ -40,7 +43,7 @@ export default function Couverture() {
         <p>Gardez une trace de ce que vous lisez.</p>
         <div className={styles.actions}>
           <Link className="button" to={APP_ROUTES.GRIMOIRE}>Ouvrir mon grimoire</Link>
-          <Link to={APP_ROUTES.SIGN_IN}>Essayer avec le compte démo</Link>
+          {!user && <BoutonDemo />}
         </div>
       </div>
     </header>

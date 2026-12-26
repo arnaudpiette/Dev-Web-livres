@@ -1,18 +1,28 @@
-import PropTypes from 'prop-types';
-import { Navigate } from 'react-router-dom';
-import BackArrow from '../../components/BackArrow/BackArrow';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import BookForm from '../../components/Books/BookForm/BookForm';
-import { APP_ROUTES } from '../../utils/constants';
+import ChercherOuvrage from '../../components/ChercherOuvrage/ChercherOuvrage';
+import { lireBrouillon, oublierBrouillon } from '../../lib/brouillon';
+import styles from './AddBook.module.css';
 
-export default function AddBook({ connecte }) {
-  if (!connecte) return <Navigate to={APP_ROUTES.SIGN_IN} replace />;
+export default function AddBook() {
+  const { pathname } = useLocation();
+  const [depart, setDepart] = useState(() => lireBrouillon(pathname));
+  useEffect(() => { document.title = 'Ajouter un livre, Mon Vieux Grimoire'; }, []);
+
   return (
-    <main className="content-container page-courte">
-      <BackArrow />
-      <h1>Ajouter un livre</h1>
-      <BookForm />
+    <main className="content-container">
+      <h1 className={styles.titre}>Ajouter un livre</h1>
+      {depart ? (
+        <>
+          <BookForm depart={depart} />
+          <button className={`bouton-lien ${styles.retour}`} type="button" onClick={() => { oublierBrouillon(); setDepart(null); }}>Chercher un autre titre</button>
+        </>
+      ) : (
+        <div className={styles.recherche}>
+          <ChercherOuvrage onChoix={setDepart} onManuel={(title) => setDepart({ title })} />
+        </div>
+      )}
     </main>
   );
 }
-
-AddBook.propTypes = { connecte: PropTypes.bool.isRequired };

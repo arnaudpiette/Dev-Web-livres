@@ -1,25 +1,24 @@
 import { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
-import { Navigate, useParams } from 'react-router-dom';
-import BackArrow from '../../components/BackArrow/BackArrow';
+import { useLocation, useParams } from 'react-router-dom';
 import BookForm from '../../components/Books/BookForm/BookForm';
 import { lireLivre } from '../../lib/api';
-import { APP_ROUTES } from '../../utils/constants';
+import { lireBrouillon } from '../../lib/brouillon';
+import styles from '../AddBook/AddBook.module.css';
 
-export default function UpdateBook({ connecte }) {
+export default function UpdateBook() {
   const { id } = useParams();
+  const { pathname } = useLocation();
   const [book, setBook] = useState(null);
   const [erreur, setErreur] = useState('');
 
   useEffect(() => {
+    document.title = 'Modifier le livre, Mon Vieux Grimoire';
     const controle = new AbortController();
     lireLivre(id, controle.signal)
-      .then(setBook)
+      .then((lu) => setBook({ ...lu, ...lireBrouillon(pathname) }))
       .catch((e) => { if (e.name !== 'AbortError') setErreur(e.message); });
     return () => controle.abort();
-  }, [id]);
-
-  if (!connecte) return <Navigate to={APP_ROUTES.SIGN_IN} replace />;
+  }, [id, pathname]);
 
   let contenu = <p role="status">Chargement…</p>;
   if (erreur) contenu = <p role="alert">{erreur}</p>;
@@ -27,12 +26,9 @@ export default function UpdateBook({ connecte }) {
   else if (book) contenu = <BookForm book={book} />;
 
   return (
-    <main className="content-container page-courte">
-      <BackArrow />
-      <h1>Modifier le livre</h1>
+    <main className="content-container">
+      <h1 className={styles.titre}>Modifier le livre</h1>
       {contenu}
     </main>
   );
 }
-
-UpdateBook.propTypes = { connecte: PropTypes.bool.isRequired };

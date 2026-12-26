@@ -1,51 +1,36 @@
-import {
-  useCallback, useEffect, useRef, useState,
-} from 'react';
-import PropTypes from 'prop-types';
-import {
-  useLocation, useNavigate, useParams, useSearchParams,
-} from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import CoucheLivre from '../../components/CoucheLivre/CoucheLivre';
 import Couverture from '../../components/Couverture/Couverture';
 import Filtres, { TRIS } from '../../components/Filtres/Filtres';
 import Grille, { GrilleEnAttente } from '../../components/Grille/Grille';
-import LivreOuvert from '../../components/LivreOuvert/LivreOuvert';
-import { lireGenres, lireLivre } from '../../lib/api';
+import { lireGenres } from '../../lib/api';
+import { useSession } from '../../lib/SessionContext';
+import useAttenteLongue from '../../lib/useAttenteLongue';
 import useCatalogue from '../../lib/useCatalogue';
+import { APP_ROUTES } from '../../utils/constants';
 import styles from './Home.module.css';
 
 const TITRE = 'Mon Vieux Grimoire, carnet de lecture';
-const ATTENTE_LONGUE = 4000;
 
-/** Vrai quand `actif` dure plus longtemps que prévu : l'hébergement gratuit met le serveur en veille. */
-function useAttenteLongue(actif) {
-  const [longue, setLongue] = useState(false);
-  useEffect(() => {
-    if (!actif) return undefined;
-    const minuterie = setTimeout(() => setLongue(true), ATTENTE_LONGUE);
-    return () => { clearTimeout(minuterie); setLongue(false); };
-  }, [actif]);
-  return longue;
-}
-
-export default function Home({ userId = undefined }) {
-  const { id } = useParams();
-  const location = useLocation();
-  const navigate = useNavigate();
+export default function Home() {
+  const { user } = useSession();
   const [params, setParams] = useSearchParams();
 
   const q = params.get('q') ?? '';
   const genre = params.get('genre') ?? '';
   const tri = TRIS.some(([cle]) => cle === params.get('tri')) ? params.get('tri') : TRIS[0][0];
   const {
-    books, total, page, pages, statut, suite, recharger, chargerSuite,
-  } = useCatalogue({ q, genre, tri }, userId);
+    books, total, page, pages, statut, suite, recharger, remplacer, chargerSuite,
+  } = useCatalogue({ q, genre, tri }, user?.userId);
   const attenteLongue = useAttenteLongue(statut === 'charge');
 
   const [genres, setGenres] = useState([]);
   useEffect(() => {
     if (statut !== 'pret') return undefined;
     const controle = new AbortController();
-    lireGenres(controle.signal).then(setGenres).catch(() => {}); // le filtre reste sur « Tous genres »
+    // En cas d’échec, le filtre reste sur « Tous genres ».
+    lireGenres(controle.signal).then((g) => setGenres(g.presents)).catch(() => {});
     return () => controle.abort();
   }, [statut]);
 
@@ -59,50 +44,6 @@ export default function Home({ userId = undefined }) {
       return suivant;
     }, { replace: true, preventScrollReset: true });
   }, [setParams]);
-
-  // Livres affichés par-dessus le catalogue : celui de l'adresse, et ceux qui finissent de se refermer.
-  const [montes, setMontes] = useState([]);
-  const [echec, setEchec] = useState(null); // { id, statut }
-  const [essai, setEssai] = useState(0);
-  const connus = useRef(books);
-  connus.current = books;
-
-  useEffect(() => {
-    setEchec(null);
-    if (!id) return undefined;
-    const monter = (book) => setMontes((m) => (m.some((b) => b.id === id) ? m : [...m, book]));
-    const connu = connus.current.find((b) => b.id === id);
-    if (connu) { monter(connu); return undefined; }
-    const controle = new AbortController();
-    lireLivre(id, controle.signal)
-      .then(monter)
-      .catch((e) => { if (e.name !== 'AbortError') setEchec({ id, statut: e.statut }); });
-    return () => controle.abort();
-  }, [id, userId, essai]);
-
-  const ouvert = montes.find((b) => b.id === id);
-  useEffect(() => {
-    document.title = ouvert ? `${ouvert.title}, Mon Vieux Grimoire` : TITRE;
-    return () => { document.title = TITRE; };
-  }, [ouvert]);
-
-  // Un double appui ne doit pas reculer de deux pages.
-  const quitte = useRef(null);
-  const fermer = useCallback(() => {
-    if (quitte.current === location.key) return;
-    quitte.current = location.key;
-    if (location.state?.depuisCatalogue) navigate(-1);
-    else navigate({ pathname: '/', search: location.search }, { replace: true });
-  }, [location, navigate]);
-  useEffect(() => { quitte.current = null; }, [location.key]);
-
-  const retirer = useCallback((parti) => setMontes((m) => m.filter((b) => b.id !== parti)), []);
-  const surSuppression = (parti) => {
-    fermer();
-    retirer(parti);
-    recharger();
-    document.getElementById('catalogue').focus({ preventScroll: true });
-  };
 
   const filtre = !!(q || genre);
   let contenu;
@@ -121,7 +62,12 @@ export default function Home({ userId = undefined }) {
     contenu = (
       <div className={styles.message}>
         <p>{filtre ? 'Aucun livre ne correspond à cette recherche.' : 'Le catalogue est encore vide.'}</p>
-        {filtre && <button className="button" type="button" onClick={() => changer({ q: '', genre: '' })}>Voir tous les livres</button>}
+        <div className={styles.liens}>
+          {filtre && (
+            <button className="button" type="button" onClick={() => changer({ q: '', genre: '' })}>Voir tous les livres</button>
+          )}
+          <Link to={APP_ROUTES.ADD_BOOK}>Ajouter un livre</Link>
+        </div>
       </div>
     );
   }
@@ -129,7 +75,7 @@ export default function Home({ userId = undefined }) {
   return (
     <main>
       <Couverture />
-      <section id="catalogue" className={styles.catalogue} tabIndex={-1} aria-labelledby="titre-catalogue">
+      <section id="catalogue" className={styles.catalogue} tabIndex={-1} data-repli aria-labelledby="titre-catalogue">
         <h2 id="titre-catalogue">Le catalogue</h2>
         <Filtres q={q} genre={genre} tri={tri} genres={genres} onChange={changer} />
         <p className="sr-only" role="status">
@@ -147,27 +93,7 @@ export default function Home({ userId = undefined }) {
         )}
       </section>
 
-      {id && echec?.id === id && (
-        <div className={styles.avis} role="alert">
-          <p>{echec.statut === 404 ? 'Ce livre n’est plus au catalogue.' : 'Ce livre n’a pas pu être ouvert.'}</p>
-          {echec.statut !== 404 && <button type="button" onClick={() => setEssai((n) => n + 1)}>Réessayer</button>}
-          <button type="button" onClick={fermer}>Fermer</button>
-        </div>
-      )}
-      {id && !ouvert && !echec && <p className={styles.avis} role="status">Ouverture du livre…</p>}
-
-      {montes.map((book) => (
-        <LivreOuvert
-          key={book.id}
-          book={book}
-          ouvert={book.id === id}
-          onFermer={fermer}
-          onFerme={retirer}
-          onSupprime={surSuppression}
-        />
-      ))}
+      <CoucheLivre books={books} racine={APP_ROUTES.HOME} titre={TITRE} onLivre={remplacer} onSupprime={recharger} />
     </main>
   );
 }
-
-Home.propTypes = { userId: PropTypes.string };

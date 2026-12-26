@@ -47,15 +47,22 @@ h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.2; letter-spacing:
 .button-discret { background: none; color: var(--encre); border-color: var(--bord); }
 .button-discret:hover { background: rgb(43 33 24 / .06); }
 
-/* Pages simples et formulaires, repris à l'étape 6 */
-.content-container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 40px var(--marge) 80px; }
-.page-courte { max-width: calc(480px + 2 * var(--marge)); }
+/* Bouton présenté comme un lien */
+.bouton-lien { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.bouton-lien:disabled { cursor: default; color: var(--encre-2); }
+.note-discrete { flex-basis: 100%; font-size: .9375rem; color: var(--encre-2); }
+.erreur, .note-discrete.erreur { color: var(--alerte); }
+
+/* Pages simples et formulaires */
+.content-container { width: 100%; max-width: 1384px; margin: 0 auto; padding: clamp(32px, 5vw, 64px) var(--marge) 96px; }
+.page-courte { max-width: calc(440px + 2 * var(--marge)); }
 .page-courte > * + * { margin-top: 24px; }
 .formulaire { display: grid; gap: 20px; }
-.formulaire label { display: grid; gap: 6px; font-size: .9375rem; color: var(--encre-2); }
-.formulaire input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--bord); border-radius: 4px; background: var(--papier); color: var(--encre); font-size: 1rem; }
-.formulaire .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.erreur { color: var(--alerte); }
+.champ-texte { display: grid; gap: 6px; font-size: .9375rem; color: var(--encre-2); }
+.champ-texte input, .champ-texte select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--bord); border-radius: 4px; background-color: var(--papier); color: var(--encre); font-size: 1rem; }
+.champ-texte ::file-selector-button { margin-right: 12px; padding: 4px 12px; border: 1px solid var(--bord); border-radius: 3px; background: var(--surface); color: var(--encre); font: inherit; font-size: .875rem; }
+.champ-texte [aria-invalid="true"] { border-color: var(--alerte); }
+.formulaire .button { justify-self: start; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }

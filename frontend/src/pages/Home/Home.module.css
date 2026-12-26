@@ -7,7 +7,4 @@
 .message p { font: 400 1.25rem/1.4 var(--titre); }
 .patience { margin-bottom: 32px; color: var(--encre-2); text-align: center; }
 .suite { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 72px; }
-
-.avis { position: fixed; left: 50%; bottom: 24px; z-index: 5; display: flex; align-items: center; gap: 4px 20px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; transform: translateX(-50%); border-radius: 4px; background: var(--encre); color: #fff; }
-.avis button { min-height: 32px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
-.avis :focus-visible { outline-color: #fff; }
+.message .liens { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; }
