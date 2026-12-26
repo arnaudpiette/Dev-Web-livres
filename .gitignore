@@ -30,3 +30,5 @@ yarn-error.log*
 
 # Référence visuelle privée : ne jamais publier
 /design/reference-livres.jpg
+/frontend/dist
+/frontend/coverage

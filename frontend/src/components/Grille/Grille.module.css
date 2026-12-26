@@ -1,0 +1,22 @@
+.grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; transition: opacity .15s ease; }
+.grille[aria-busy="true"] { opacity: .55; }
+@media (min-width: 700px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px 56px; } }
+@media (min-width: 1024px) { .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 80px 72px; } }
+
+.fiche { display: block; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.fiche:focus-visible { outline-offset: 10px; }
+.legende { position: relative; display: block; margin-top: 26px; }
+.legende b { display: block; font: 400 .9375rem/1.4 var(--titre); text-wrap: balance; overflow-wrap: break-word; }
+.legende span { display: block; margin-top: 4px; font-size: .875rem; color: var(--encre-2); }
+
+/* Le livre parti au centre laisse sa place vide ; il reprend son survol une fois revenu. */
+.fiche[data-absent] [data-leve] { visibility: hidden; }
+@media (hover: hover) {
+  .fiche:not([data-absent]):hover [data-leve] { transform: translate3d(1.2cqw, -2.6cqw, 0); }
+  .fiche:not([data-absent]):hover [data-leve] > :nth-child(2) { opacity: 1; }
+}
+.fiche:not([data-absent]):focus-visible [data-leve] { transform: translate3d(1.2cqw, -2.6cqw, 0); }
+.fiche:not([data-absent]):focus-visible [data-leve] > :nth-child(2) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fiche [data-leve] { transform: none !important; } }
+
+.attente { display: block; aspect-ratio: 2 / 3; margin-bottom: 92px; border-radius: 4px; background: #E3DFD7; }

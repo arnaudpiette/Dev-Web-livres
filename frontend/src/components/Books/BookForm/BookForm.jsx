@@ -1,153 +1,72 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
+import PropTypes from 'prop-types';
 import { useForm } from 'react-hook-form';
-import * as PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
-import { generateStarsInputs } from '../../../lib/functions';
-import { useFilePreview } from '../../../lib/customHooks';
-import addFileIMG from '../../../images/add_file.png';
-import styles from './BookForm.module.css';
-import { updateBook, addBook } from '../../../lib/common';
-import { APP_ROUTES } from '../../../utils/constants';
+import { enregistrerLivre } from '../../../lib/api';
 
-function BookForm({ book, validate }) {
-  const userRating = book ? book.ratings.find((elt) => elt.userId === localStorage.getItem('userId'))?.grade : 0;
+const FORMATS = ['image/jpeg', 'image/png', 'image/webp'];
+const anneeMax = new Date().getFullYear() + 1;
 
-  const [rating, setRating] = useState(0);
+function verifierImage([fichier], requise) {
+  if (!fichier) return requise ? 'Ajoutez une image de couverture.' : true;
+  if (!FORMATS.includes(fichier.type)) return 'Utilisez une image JPEG, PNG ou WebP.';
+  return fichier.size <= 5 * 1024 * 1024 || 'L’image dépasse 5 Mo.';
+}
 
+/** Saisie d'un livre. La recherche Open Library arrive à l'étape 6. */
+export default function BookForm({ book = null }) {
   const navigate = useNavigate();
-  const {
-    register, watch, handleSubmit, reset,
-  } = useForm({
-    defaultValues: useMemo(() => ({
-      title: book?.title,
-      author: book?.author,
-      year: book?.year,
-      genre: book?.genre,
-    }), [book]),
+  const [erreur, setErreur] = useState('');
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+    defaultValues: {
+      title: book?.title, author: book?.author, year: book?.year, genre: book?.genre,
+    },
   });
-  useEffect(() => {
-    reset(book);
-  }, [book]);
-  const file = watch(['file']);
-  const [filePreview] = useFilePreview(file);
 
-  useEffect(() => {
-    setRating(userRating);
-  }, [userRating]);
-
-  const onSubmit = async (data) => {
-    // When we create a new book
-    if (!book) {
-      const selectedFile = data.file?.[0];
-
-      if (!selectedFile) {
-        alert('Vous devez ajouter une image');
-        return;
-      }
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedFile.type)) {
-        alert('Format non autorisé. Utilisez une image JPEG, PNG ou WebP.');
-        return;
-      }
-      if (selectedFile.size > 5 * 1024 * 1024) {
-        alert('L\'image est trop volumineuse. La taille maximale est de 5 Mo.');
-        return;
-      }
-      const newBook = await addBook(data);
-      if (!newBook.error) {
-        validate(true);
-      } else if (newBook.status === 401) {
-        alert('Votre session a expiré. Veuillez vous reconnecter.');
-        navigate(APP_ROUTES.SIGN_IN);
-      } else {
-        alert(newBook.message);
-      }
-    } else {
-      const updatedBook = await updateBook(data, data.id);
-      if (!updatedBook.error) {
-        navigate('/');
-      } else {
-        alert(updatedBook.message);
-      }
+  const envoyer = async ({ file, ...livre }) => {
+    setErreur('');
+    try {
+      await enregistrerLivre({ ...livre, image: file[0] }, book?.id);
+      navigate(book ? `/livre/${book.id}` : '/?tri=recent');
+    } catch (e) {
+      setErreur(e.statut === 401 ? 'Votre session a expiré. Reconnectez-vous pour enregistrer ce livre.' : e.message);
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className={styles.Form}>
-      <input type="hidden" id="id" {...register('id')} />
-      <label htmlFor="title">
-        <p>Titre du livre</p>
-        <input type="text" id="title" {...register('title', { required: true })} />
-      </label>
-      <label htmlFor="author">
-        <p>Auteur</p>
-        <input type="text" id="author" {...register('author', { required: true })} />
-      </label>
-      <label htmlFor="year">
-        <p>Année de publication</p>
-        <input type="text" id="year" {...register('year', { required: true })} />
-      </label>
-      <label htmlFor="genre">
-        <p>Genre</p>
-        <input type="text" id="genre" {...register('genre', { required: true })} />
-      </label>
-      {book && (
-        <label htmlFor="rate">
-          <p>Note</p>
-          <div className={styles.Stars}>
-            {generateStarsInputs(rating, register, true)}
-          </div>
-        </label>
-      )}
-      <label htmlFor="file">
-        <p>Visuel</p>
-        <div className={styles.AddImage}>
-          {filePreview || book?.imageUrl ? (
-            <>
-              <img src={filePreview ?? book?.imageUrl} alt="preview" />
-              <p>Modifier</p>
-            </>
-          ) : (
-            <>
-              <img src={addFileIMG} alt="Add file" />
-              <p>Ajouter une image</p>
-            </>
-          )}
+  const champ = (nom, libelle, options, type = 'text') => (
+    <label htmlFor={nom}>
+      {libelle}
+      <input id={nom} type={type} aria-invalid={!!errors[nom]} {...register(nom, { required: 'Ce champ est nécessaire.', ...options })} />
+      {errors[nom] && <span className="erreur" role="alert">{errors[nom].message}</span>}
+    </label>
+  );
 
-        </div>
-        <input
-          {...register('file', { required: !book })}
-          type="file"
-          id="file"
-          accept="image/jpeg,image/png,image/webp"
-        />
+  return (
+    <form className="formulaire" onSubmit={handleSubmit(envoyer)} noValidate>
+      {champ('title', 'Titre')}
+      {champ('author', 'Auteur')}
+      {champ('year', 'Année de publication', {
+        valueAsNumber: true, max: { value: anneeMax, message: 'Vérifiez l’année.' }, validate: (v) => Number.isInteger(v) || 'Vérifiez l’année.',
+      }, 'number')}
+      {champ('genre', 'Genre')}
+      <label htmlFor="file">
+        {book ? 'Changer la couverture' : 'Couverture'}
+        <input id="file" type="file" accept={FORMATS.join(',')} {...register('file', { validate: (f) => verifierImage(f, !book) })} />
+        {errors.file && <span className="erreur" role="alert">{errors.file.message}</span>}
       </label>
-      <button type="submit">Publier</button>
+      {erreur && <p className="erreur" role="alert">{erreur}</p>}
+      <button className="button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Enregistrement…' : 'Enregistrer'}</button>
     </form>
   );
 }
 
 BookForm.propTypes = {
   book: PropTypes.shape({
-    id: PropTypes.string,
-    _id: PropTypes.string,
-    userId: PropTypes.string,
+    id: PropTypes.string.isRequired,
     title: PropTypes.string,
     author: PropTypes.string,
     year: PropTypes.number,
-    imageUrl: PropTypes.string,
     genre: PropTypes.string,
-    ratings: PropTypes.arrayOf(PropTypes.shape({
-      userId: PropTypes.string,
-      grade: PropTypes.number,
-    })),
-    averageRating: PropTypes.number,
   }),
-  validate: PropTypes.func,
 };
-
-BookForm.defaultProps = {
-  book: null,
-  validate: null,
-};
-export default BookForm;

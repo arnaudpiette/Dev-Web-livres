@@ -1,41 +1,28 @@
-import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-
-import * as PropTypes from 'prop-types';
+import PropTypes from 'prop-types';
+import {
+  Link, NavLink, matchPath, useLocation, useNavigate,
+} from 'react-router-dom';
+import { APP_ROUTES } from '../../utils/constants';
 import styles from './Header.module.css';
-import Logo from '../../images/Logo.png';
 
-function Header({ user, setUser }) {
+export default function Header({ connecte, onDeconnexion }) {
   const navigate = useNavigate();
-  const disconnect = () => {
-    localStorage.clear();
-    setUser(null);
-    navigate('/');
-  };
+  const { pathname } = useLocation();
+  // Sur l'accueil, le titre est déjà dans l'image.
+  const accueil = pathname === APP_ROUTES.HOME || matchPath(APP_ROUTES.BOOK, pathname);
 
   return (
-    <header className={styles.Header}>
-      <div className="container">
-        <img src={Logo} alt="logo mpm vieu grimoire" />
-        <ul>
-          <li><NavLink to="/" end className={({ isActive }) => (isActive ? styles.activeLink : undefined)}>Accueil</NavLink></li>
-          <li><NavLink to="/Ajouter" className={({ isActive }) => (isActive ? styles.activeLink : undefined)}>Ajouter un livre</NavLink></li>
-          <li>{!user ? <NavLink to="/Connexion" className={({ isActive }) => (isActive ? styles.activeLink : undefined)}>Se connecter</NavLink> : <span tabIndex={0} role="button" onKeyUp={disconnect} onClick={disconnect}>Se déconnecter</span> }</li>
-        </ul>
-      </div>
+    <header className={styles.entete}>
+      {!accueil && <Link to={APP_ROUTES.HOME} className={styles.marque}>Mon Vieux Grimoire</Link>}
+      <nav aria-label="Navigation principale">
+        <NavLink to={APP_ROUTES.GRIMOIRE}>Mon grimoire</NavLink>
+        {connecte && <NavLink to={APP_ROUTES.ADD_BOOK}>Ajouter</NavLink>}
+        {connecte
+          ? <button type="button" onClick={() => { onDeconnexion(); navigate(APP_ROUTES.HOME); }}>Se déconnecter</button>
+          : <NavLink to={APP_ROUTES.SIGN_IN}>Se connecter</NavLink>}
+      </nav>
     </header>
   );
 }
 
-Header.propTypes = {
-  user: PropTypes.shape({
-    userId: PropTypes.string,
-    token: PropTypes.string,
-  }),
-  setUser: PropTypes.func.isRequired,
-};
-
-Header.defaultProps = {
-  user: null,
-};
-export default Header;
+Header.propTypes = { connecte: PropTypes.bool.isRequired, onDeconnexion: PropTypes.func.isRequired };
