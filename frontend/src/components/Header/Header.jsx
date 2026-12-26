@@ -13,7 +13,7 @@ export default function Header() {
   const accueil = pathname === APP_ROUTES.HOME || matchPath(APP_ROUTES.BOOK, pathname);
 
   return (
-    <header className={styles.entete}>
+    <header className={`${styles.entete} ${accueil ? styles.blanc : ''}`}>
       {!accueil && <Link to={APP_ROUTES.HOME} className={styles.marque}>Mon Vieux Grimoire</Link>}
       <nav aria-label="Navigation principale">
         <NavLink to={APP_ROUTES.GRIMOIRE}>Mon grimoire</NavLink>
