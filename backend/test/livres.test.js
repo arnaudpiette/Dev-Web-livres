@@ -143,6 +143,30 @@ describe('Open Library', () => {
     await appel('get', '/api/books/suggestions?q=la').expect(400);
   });
 
+  it('retire les images pour adultes, et garde les romans sans leur couverture', async (t) => {
+    const fiche = (title, subject, auteur = 'Essai') => ({
+      title, subject, author_name: [auteur], first_publish_year: 1999, cover_i: 7,
+    });
+    simulerReseau(t, () => Response.json({
+      docs: [
+        fiche('Calendrier', ['Photography of men', 'Photography, erotic'], 'Studio'),
+        fiche('Nus', ['Photography of the nude'], 'Studio'),
+        fiche('Autre album, sans sujet', undefined, 'Studio'),
+        fiche('Bande dessinée', ['Comics & graphic novels, erotica'], 'Dessinateur'),
+        fiche('Les Liaisons dangereuses', ['French fiction', 'Fiction, erotica, general']),
+        fiche('Delta de Vénus', ['Histoires érotiques']),
+        fiche('La Sclérose', ['Sclerotic diseases']),
+        fiche('Le Nu dans la peinture', ['Nude in art']),
+        fiche('Sans sujet', undefined),
+      ],
+    }));
+    const { body } = await appel('get', '/api/books/suggestions?q=filtre').expect(200);
+    assert.deepEqual(body.map((b) => [b.title, b.coverId]), [
+      ['Autre album, sans sujet', null], ['Les Liaisons dangereuses', null], ['Delta de Vénus', null],
+      ['La Sclérose', 7], ['Le Nu dans la peinture', 7], ['Sans sujet', 7],
+    ]);
+  });
+
   it('explique une panne ou un délai dépassé', async (t) => {
     const cas = [() => { throw new DOMException('délai', 'TimeoutError'); }, () => new Response('', { status: 500 }), () => new Response('<html>')];
     let i = 0;
