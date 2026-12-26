@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EFEDE8">
+  <title>Prototype : ouverture du livre</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/libre-baskerville-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="page">
+    <main class="catalogue">
+      <h1 class="sr-only">Prototype de l’ouverture d’un livre</h1>
+      <ul class="grille" id="grille"></ul>
+    </main>
+    <aside class="outils" aria-label="Outils du prototype">
+      <p>Prototype : livres fictifs, rien n’est enregistré.</p>
+      <label><input type="checkbox" id="ralenti"> Ralenti ×5</label>
+      <label><input type="checkbox" id="reduit"> Mouvement réduit</label>
+    </aside>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

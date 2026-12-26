@@ -27,3 +27,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Référence visuelle privée : ne jamais publier
+/design/reference-livres.jpg
