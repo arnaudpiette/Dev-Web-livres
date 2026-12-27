@@ -1,14 +1,17 @@
 import {
   useCallback, useEffect, useRef, useState,
 } from 'react';
-import { chercherLivres } from './api';
+import { chercherLivres, lireRayons } from './api';
 import { chercherDansCopie, lireCopie, patienter } from './copie';
 
 const VIDE = {
   books: [], total: 0, page: 0, pages: 0, genres: [],
 };
 
-/** Catalogue filtré. `cleUtilisateur` relance la lecture quand la personne connectée change. */
+/**
+ * Catalogue filtré, ou rangé en rayons quand aucun `tri` n'est demandé.
+ * `cleUtilisateur` relance la lecture quand la personne connectée change.
+ */
 export default function useCatalogue({ q, genre, tri }, cleUtilisateur) {
   const [donnees, setDonnees] = useState(VIDE);
   const [statut, setStatut] = useState('charge'); // charge, copie (en attendant le serveur), pret, erreur
@@ -28,7 +31,7 @@ export default function useCatalogue({ q, genre, tri }, cleUtilisateur) {
       setDonnees(chercherDansCopie(copie, demande));
       setStatut('copie');
     };
-    patienter(chercherLivres(demande, controle.signal), montrer, controle.signal)
+    patienter(tri ? chercherLivres(demande, controle.signal) : lireRayons(controle.signal), montrer, controle.signal)
       .then((d) => {
         setDonnees((avant) => {
           const { genres } = avant;

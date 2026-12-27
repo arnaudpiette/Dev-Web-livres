@@ -16,10 +16,10 @@ export function lecteurDeCatalogue(api) {
     return [...books, ...suite.flatMap((lot) => lot.books)];
   };
   const composer = async () => {
-    const { presents } = await lire('/genres');
+    const [{ presents }, { rayons }] = await Promise.all([lire('/genres'), lire('/rayons')]);
     const rangs = new Map((await lireTout('recent')).map(({ id }, rang) => [id, rang]));
     const books = (await lireTout('note')).map((b) => ({ ...b, rang: rangs.get(b.id) ?? -1 }));
-    return { books, genres: presents };
+    return { books, genres: presents, rayons };
   };
   let lecture = null;
   return () => {

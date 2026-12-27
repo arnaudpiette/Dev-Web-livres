@@ -25,10 +25,24 @@ const TRIS = {
   titre: (a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }),
 };
 
-/** Même recherche et même forme de réponse que l'API. Les livres de la copie sont déjà rangés par note. */
-export function chercherDansCopie({ books, genres }, {
+/**
+ * Même recherche et même forme de réponse que l'API. Les livres de la copie sont déjà rangés par note.
+ * Sans `tri`, rend les rayons de l'accueil.
+ */
+export function chercherDansCopie({ books, genres, rayons }, {
   q, genre, tri, page,
 }) {
+  if (!tri) {
+    const montres = new Set(rayons.flatMap(({ ids }) => ids));
+    return {
+      books: books.filter(({ id }) => montres.has(id)).map((b) => ({ ...b, copie: true })),
+      rayons,
+      total: books.length,
+      page: 1,
+      pages: 1,
+      genres,
+    };
+  }
   const cherche = simplifier(q);
   const trouves = books.filter((b) => (!genre || b.genre === genre)
     && (simplifier(b.title).includes(cherche) || simplifier(b.author).includes(cherche)));

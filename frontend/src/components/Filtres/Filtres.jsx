@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import styles from './Filtres.module.css';
 
+/** Sans recherche, sans genre et sans tri, l'accueil est rangé en rayons. */
+export const RAYONS = ['', 'Par rayon'];
 export const TRIS = [['note', 'Mieux notés'], ['recent', 'Plus récents'], ['titre', 'Titre']];
 
 export default function Filtres({
@@ -24,6 +26,8 @@ export default function Filtres({
 
   const options = genre && !genres.includes(genre) ? [genre, ...genres] : genres;
 
+  const tris = q || genre ? TRIS : [RAYONS, ...TRIS];
+
   return (
     <form className={styles.filtres} role="search" onSubmit={(e) => e.preventDefault()}>
       <label className={styles.recherche}>
@@ -40,7 +44,7 @@ export default function Filtres({
       <label>
         <span className="sr-only">Trier par</span>
         <select name="tri" value={tri} onChange={(e) => onChange({ tri: e.target.value })}>
-          {TRIS.map(([valeur, texte]) => <option key={valeur} value={valeur}>{texte}</option>)}
+          {tris.map(([valeur, texte]) => <option key={valeur} value={valeur}>{texte}</option>)}
         </select>
       </label>
     </form>

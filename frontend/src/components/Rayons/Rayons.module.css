@@ -1,0 +1,29 @@
+/* Les rayons vont d'un bord à l'autre de l'écran ; leur premier livre reste aligné sur le titre. */
+.rayons {
+  --livre: clamp(136px, 37vw, 196px);
+  --entre: clamp(26px, 4vw, 56px);
+  --air: 64px; /* place des lettres et des ombres, autour des livres */
+  display: grid; gap: clamp(40px, 5vw, 64px); margin: 0 calc(-1 * var(--marge));
+}
+.rayon { --retrait: max(var(--marge), calc((100% - 1240px) / 2)); min-width: 0; }
+.tete { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 0 var(--retrait); }
+.tete h3 { font-size: clamp(1.25rem, 2.4vw, 1.5rem); line-height: 1.3; }
+.tete a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; padding: 8px 0; text-decoration: none; }
+.tout { font: 400 .9375rem/1.4 var(--texte); color: var(--encre-2); text-decoration: underline; text-underline-offset: 3px; }
+.tete a:hover .tout { color: var(--encre); }
+
+.piste {
+  margin: calc(20px - var(--air)) 0 calc(-1 * var(--air)); padding: var(--air) var(--retrait);
+  isolation: isolate; /* sans quoi les lettres au survol saccadent (45 images/s au lieu de 60) */
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+  scroll-snap-type: x proximity; scroll-padding-inline: var(--retrait);
+}
+.piste::-webkit-scrollbar { display: none; }
+
+.fleches { display: none; gap: 8px; }
+@media (hover: hover) and (pointer: fine) { .fleches { display: flex; } }
+.fleches button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--bord); border-radius: var(--rond); background: var(--blanc) var(--fleche) center / 13px no-repeat; transform: rotate(-90deg); transition: background-color .15s ease; }
+.fleches button:first-child { transform: rotate(90deg); }
+.fleches button:hover:not([aria-disabled="true"]) { background-color: var(--citron); }
+.fleches button[aria-disabled="true"] { border-color: var(--filet); background-color: transparent; opacity: .5; cursor: default; }
+.fin { padding: 0 var(--marge); text-align: center; }

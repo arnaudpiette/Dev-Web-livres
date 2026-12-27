@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Link, useLocation } from 'react-router-dom';
 import Livre, { livrePropType } from '../Livre/Livre';
 import { FONTES } from '../Livre/composerEclat';
+import { choisirFiche } from '../../lib/fiche';
 import { moyenneCourte } from '../../lib/textes';
 import styles from './Grille.module.css';
 
@@ -11,10 +12,10 @@ const survolPossible = () => window.matchMedia?.(SURVOL).matches ?? false;
 
 /**
  * Livres posés sur la surface. `prioritaires` : combien sont visibles dès l'arrivée sur la page.
- * Chaque lien ouvre le livre par-dessus la page courante.
+ * Chaque lien ouvre le livre par-dessus la page courante. `rangee` : sur une seule ligne, dans un rayon.
  */
 export default function Grille({
-  books, occupee = false, racine = '/livre', legende = undefined, prioritaires = 0,
+  books, occupee = false, racine = '/livre', legende = undefined, prioritaires = 0, rangee = false,
 }) {
   const { search } = useLocation();
   // Les lettres d'un livre ne sont créées qu'à son premier survol.
@@ -34,7 +35,7 @@ export default function Grille({
   }, []);
 
   return (
-    <ul className={styles.grille} aria-busy={occupee}>
+    <ul className={rangee ? styles.rangee : styles.grille} aria-busy={occupee}>
       {books.map((book, i) => (
         <li key={book.id}>
           <Link
@@ -42,6 +43,7 @@ export default function Grille({
             to={{ pathname: `${racine}/${book.id}`, search }}
             state={{ depuisCatalogue: true }}
             data-fiche={book.id}
+            onClick={(e) => choisirFiche(book.id, e.currentTarget)}
             onPointerEnter={() => eveiller(book.id)}
             onFocus={() => eveiller(book.id)}
           >
@@ -58,9 +60,9 @@ export default function Grille({
   );
 }
 
-export function GrilleEnAttente() {
+export function GrilleEnAttente({ rangee = false }) {
   return (
-    <ul className={styles.grille} aria-hidden="true">
+    <ul className={rangee ? styles.rangee : styles.grille} aria-hidden="true">
       {Array.from({ length: 8 }, (_, i) => <li key={i}><span className={styles.attente} /></li>)}
     </ul>
   );
@@ -72,4 +74,6 @@ Grille.propTypes = {
   racine: PropTypes.string,
   legende: PropTypes.func,
   prioritaires: PropTypes.number,
+  rangee: PropTypes.bool,
 };
+GrilleEnAttente.propTypes = { rangee: PropTypes.bool };

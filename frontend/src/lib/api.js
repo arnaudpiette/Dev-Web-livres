@@ -36,6 +36,8 @@ export function chercherLivres({
   return appeler(`${API_ROUTES.BOOKS}?${params}`, { signal });
 }
 
+/** L'accueil : les livres, et l'ordre dans lequel chaque rayon les montre. */
+export const lireRayons = (signal) => appeler(`${API_ROUTES.BOOKS}/rayons`, { signal });
 export const lireGenres = (signal) => appeler(`${API_ROUTES.BOOKS}/genres`, { signal });
 export const lireLivre = (id, signal) => appeler(`${API_ROUTES.BOOKS}/${encodeURIComponent(id)}`, { signal });
 export const supprimerLivre = (id) => appeler(`${API_ROUTES.BOOKS}/${encodeURIComponent(id)}`, { method: 'DELETE' });
