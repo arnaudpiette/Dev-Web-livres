@@ -80,4 +80,4 @@ Quelques choix :
 
 ## Crédits
 
-Informations et couvertures : [Open Library](https://openlibrary.org). Les couvertures appartiennent à leurs éditeurs. Typographies : Libre Baskerville et DM Sans.
+Informations et couvertures : [Open Library](https://openlibrary.org). Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.
