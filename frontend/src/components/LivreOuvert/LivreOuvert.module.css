@@ -39,5 +39,6 @@
 .colonne .infos .auteur { font-size: 1rem; margin-top: 10px; }
 
 .cachee { opacity: 0; }
-.pied { margin-top: auto; padding-top: 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.pied { margin-top: auto; padding-top: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 12px; }
+.actions { display: flex; align-items: center; gap: 8px; }
 .pied p { margin-top: 8px; font-size: .9375rem; color: var(--encre-2); }

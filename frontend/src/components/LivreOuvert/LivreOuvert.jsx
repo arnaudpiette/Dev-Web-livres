@@ -9,7 +9,9 @@ import { couleurPlat } from '../Livre/couleurs';
 import Etoiles from '../Etoiles/Etoiles';
 import { moyenneLongue } from '../../lib/textes';
 import { creerMouvement } from '../../lib/mouvement';
+import { useSession } from '../../lib/SessionContext';
 import useMaPage from '../../lib/useMaPage';
+import BoutonPartager from './BoutonPartager';
 import MaPage from './MaPage';
 import MenuProprietaire from './MenuProprietaire';
 import { geometrie, pieger } from './outils';
@@ -31,6 +33,7 @@ const fiche = (id) => document.querySelector(`[data-fiche="${id}"]`);
 export default function LivreOuvert({
   book, ouvert, onFermer, onFerme, onSupprime, pageInitiale = undefined, onPage = undefined, onLivre = undefined,
 }) {
+  const { user } = useSession();
   const scene = useRef(null);
   const mouvement = useRef(null);
   const geo = useRef(null);
@@ -184,7 +187,11 @@ export default function LivreOuvert({
                         <Etoiles note={book.averageRating} />
                         <p data-entree>{moyenneLongue(book)}</p>
                       </div>
-                      {book.isOwner && <MenuProprietaire book={book} onSupprime={() => onSupprime(book.id)} />}
+                      {/* Un livre ajouté par le compte démo n'est visible que par lui : pas de lien à partager. */}
+                      <div className={styles.actions}>
+                        {!(user?.demo && book.isOwner) && <BoutonPartager book={book} />}
+                        {book.isOwner && <MenuProprietaire book={book} onSupprime={() => onSupprime(book.id)} />}
+                      </div>
                     </div>
                   </div>
                 </div>
