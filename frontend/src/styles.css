@@ -21,7 +21,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--fond); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+html { background: var(--fond); scrollbar-gutter: stable; scroll-padding-top: 60px; -webkit-text-size-adjust: 100%; }
 html.verrou { overflow: hidden; }
 /* Les pages qui tournent, à l'ouverture du site */
 html.feuilletage { overflow: hidden; }
