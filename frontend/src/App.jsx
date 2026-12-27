@@ -4,10 +4,12 @@ import {
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
+import { INFORMATIONS } from './lib/informations';
 import { SessionProvider, useSession } from './lib/SessionContext';
 import AddBook from './pages/AddBook/AddBook';
 import Grimoire from './pages/Grimoire/Grimoire';
 import Home from './pages/Home/Home';
+import Informations from './pages/Informations/Informations';
 import Introuvable from './pages/Introuvable';
 import SignIn from './pages/SignIn/SignIn';
 import UpdateBook from './pages/updateBook/UpdateBook';
@@ -43,6 +45,9 @@ export default function App() {
             <Route path={APP_ROUTES.ADD_BOOK} element={<AddBook />} />
             <Route path={APP_ROUTES.UPDATE_BOOK} element={<UpdateBook />} />
           </Route>
+          {INFORMATIONS.map(({ chemin }) => (
+            <Route key={chemin} path={chemin} element={<Informations chemin={chemin} />} />
+          ))}
           <Route path="*" element={<Introuvable />} />
         </Routes>
         <Footer />
