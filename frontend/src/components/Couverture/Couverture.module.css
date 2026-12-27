@@ -1,19 +1,6 @@
-/* L’image occupe 70 % de la largeur utile, au centre. */
-.couverture { --large: calc((100vw - 2 * var(--marge)) * .7); }
-/* L'image a déjà un peu de blanc sur les côtés : on le déduit, pour aligner le texte sur les lettres. */
-.couverture picture { display: block; width: calc(var(--large) + 2vw); margin: 0 auto; }
-.image { width: 100%; height: auto; aspect-ratio: 1672 / 692; }
-@media (max-width: 699px) {
-  .couverture picture { width: calc(var(--large) + 3.6vw); }
-  .image { aspect-ratio: 720 / 700; }
-}
-
-.invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; width: var(--large); margin: 0 auto; padding: clamp(20px, 2.4vw, 40px) 0 clamp(24px, 3vw, 48px); }
-.invitation > p { flex: 1 1 10em; max-width: 17em; font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.25 var(--titre); letter-spacing: -.015em; text-wrap: balance; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
-
-@media (max-width: 1399px) {
-  .invitation > p { flex: none; }
-  .invitation { flex-direction: column; width: auto; padding-left: var(--marge); padding-right: var(--marge); text-align: center; }
-  .actions { justify-content: center; }
-}
+/* Le logo, seul au milieu de la page blanche. L’en-tête du site est au-dessus. */
+.couverture { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 60px); min-height: calc(100svh - 60px); padding: 24px var(--marge) 84px; text-align: center; }
+.cachee { visibility: hidden; }
+.logo { width: clamp(270px, 46vw, 760px); height: auto; }
+.signature { margin-top: clamp(24px, 3vw, 44px); font: 400 clamp(1.375rem, 2.7vw, 2.375rem)/1.25 var(--titre); letter-spacing: -.015em; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin-top: clamp(32px, 3.6vw, 52px); }

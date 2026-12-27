@@ -23,6 +23,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--fond); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
 html.verrou { overflow: hidden; }
+/* Les pages qui tournent, à l'ouverture du site */
+html.feuilletage { overflow: hidden; }
+[data-feuillets] { position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none; }
 body { margin: 0; color: var(--encre); font: 400 1rem/1.5 var(--texte); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
