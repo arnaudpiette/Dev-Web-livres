@@ -119,14 +119,12 @@ float eclaire(vec3 p) {
 float bande(float x, float debut, float fin, float flou) {
   return smoothstep(debut - flou, debut + flou, x) * (1. - smoothstep(fin - flou, fin + flou, x));
 }
-// Le soleil par la fenêtre de droite : des carreaux de lumière, qui glissent sur le papier quand il se courbe.
-float carreaux(vec3 p) {
+// Le jour par deux grandes fenêtres, à droite : leurs reflets glissent sur le papier quand il se courbe.
+float fenetres(vec3 p) {
   vec2 q = (p.xy - p.z * rayon.xy / rayon.z) / max(etendue.x, etendue.y);
   q = vec2(q.x * .94 - q.y * .34, q.x * .34 + q.y * .94) + vec2(-derive, derive * .35);
-  float flou = mix(.016, .007, clamp(p.x / etendue.x, 0., 1.)); // plus net près de la fenêtre
-  float x = fract(q.x / .56 + .3) * .56, y = fract(q.y / .4 + .02) * .4;
-  float vitre = bande(x, .03, .235, flou) + bande(x, .255, .46, flou);
-  return vitre * (bande(y, .03, .125, flou) + bande(y, .143, .238, flou));
+  float flou = mix(.03, .012, clamp(p.x / etendue.x, 0., 1.)); // plus net près des fenêtres
+  return bande(q.x, .02, .84, flou) * (bande(q.y, .13, .35, flou) + bande(q.y, .47, .69, flou));
 }
 float visible(vec3 p) {
   vec3 q = (fenetre * vec4(p, 1.)).xyz;
@@ -144,11 +142,11 @@ void main() {
   vec3 ambiante = vec3(.835, .83, .81);
   vec3 c = ambiante * mix(.9, 1., n.z * n.z)
     + (1. - ambiante) * (clamp(face, 0., 1.3) * jour + .78 * max(-face, 0.)); // le papier est un peu translucide
-  // La pièce est dans la pénombre, sauf là où le soleil entre.
+  // La pièce est dans la pénombre, sauf là où le jour entre.
   float incidence = dot(n, rayon) / rayon.z;
-  float soleilDirect = carreaux(point) * (clamp(incidence, 0., 1.35) + .5 * clamp(-incidence, 0., 1.));
-  if (soleilDirect > .01) soleilDirect *= visible(point + n * 6. * unite);
-  c = c * vec3(.845, .84, .835) + soleilDirect * vec3(.26, .225, .15);
+  float direct = fenetres(point) * (clamp(incidence, 0., 1.35) + .5 * clamp(-incidence, 0., 1.));
+  if (direct > .01) direct *= visible(point + n * 6. * unite);
+  c = c * vec3(.85, .85, .855) + direct * .24;
   // Une lampe en haut à gauche, et le grain du papier.
   c *= 1. - .11 * smoothstep(.1, 1.5, distance(point.xy / max(etendue.x, etendue.y), vec2(.2, .05)));
   c *= 1. + .022 * grain(point.xy / unite * .9) + .012 * grain(point.xy / unite * vec2(.2, .3));
@@ -157,13 +155,14 @@ void main() {
     c *= 1. - .2 * (1. - smoothstep(0., 2.2 * unite, bord));
   }
   c = mix(vec3(1.), min(c, sol ? 1. : 1.05), vie);
+  float blancheur = min(direct, 1.) * vie; // la lumière est blanche, le papier crème
   if (sol) {
-    // Posée par-dessus le vrai site : seule l'ombre est peinte.
+    // Posée par-dessus le vrai site : seules l'ombre et la lumière sont peintes.
     float bas = min(c.r, min(c.g, c.b));
-    couleur = vec4(c - bas, 1. - bas);
+    couleur = vec4(c - bas + blancheur * (1. - pate), 1. - bas);
     return;
   }
-  c *= pate;
+  c *= mix(pate, vec3(1.), blancheur);
   // Le texte de ce côté, et celui de l'autre côté qui transparaît à peine.
   float devant = imprimee ? 0. : texture(pageRecto, repere, -.6).r;
   float derriere = texture(pageVerso, vec2(1. - repere.x, repere.y), -.6).r;

@@ -2,6 +2,7 @@
 
 export const ATTENTE = 0.65; // le site, blanc et immobile, avant que la page se soulève
 export const DUREE = 4.2;
+export const LUEUR = 3.1; // le faisceau de lumière du site prend le relais
 
 // La première se décolle lentement, les suivantes s'enchaînent, la dernière se pose en douceur.
 export const FEUILLES = [

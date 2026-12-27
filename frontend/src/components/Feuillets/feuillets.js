@@ -9,10 +9,10 @@ const CARTE = 1024;
 const TEINTE = [1, 2, 0].map((v) => v / 255); // --encre
 const PATE = [243, 241, 235].map((v) => v / 255); // --fond : à plat, la feuille se confond avec le site
 const VOILE = 2; // la carte d'ombre, lue une seconde fois
-const STORE = 3; // la carte d'ombre du soleil
+const STORE = 3; // la carte d'ombre du jour
 const PAGES = 4; // première unité de texture des pages imprimées
 const LAMPE = [-0.3, -0.34, 0.89];
-const FENETRE = [0.72, -0.3, 0.62]; // le soleil, bas, à droite
+const FENETRE = [0.72, -0.3, 0.62]; // le jour, bas, à droite
 
 function programme(gl, sommets, fragments) {
   const p = gl.createProgram();

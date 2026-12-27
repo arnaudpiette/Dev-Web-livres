@@ -11,7 +11,7 @@ export default function Couverture() {
   const { pathname } = useLocation();
   const cache = useOuverture(pathname === APP_ROUTES.HOME);
   return (
-    <header className={`${styles.couverture} ${cache ? styles.cachee : ''}`} data-page="site">
+    <header className={`${styles.couverture} ${cache ? styles.cachee : ''}`} data-page="site" data-attente={cache || undefined}>
       <h1><img className={styles.logo} src={logo} width="586" height="166" alt="Mon Vieux Grimoire" /></h1>
       <p className={styles.signature}>Un livre, ça ne s’oublie&nbsp;pas.</p>
       <div className={styles.actions}>

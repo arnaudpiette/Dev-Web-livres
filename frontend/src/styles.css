@@ -27,6 +27,15 @@ html.verrou { overflow: hidden; }
 html.feuilletage { overflow: hidden; }
 [data-feuillets] { position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none; }
 body { margin: 0; color: var(--encre); font: 380 1rem/1.5 var(--texte); -webkit-font-smoothing: antialiased; }
+/* Le jour entre par la droite : deux faisceaux blancs, à peine plus clairs que le papier. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: opacity 1.6s ease;
+  background:
+    conic-gradient(from var(--angle, 228deg) at 114% -4%, transparent 0deg, rgb(255 255 255 / .85) 7deg 13deg, transparent 19deg 21deg, rgb(255 255 255 / .85) 27deg 32deg, transparent 39deg),
+    linear-gradient(to left, rgb(70 62 30 / .05), rgb(70 62 30 / .02));
+}
+@media (orientation: portrait) { body::before { --angle: 200deg; } }
+html.penombre body::before, body:has([data-attente], #root:empty)::before { opacity: 0; transition: none; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }

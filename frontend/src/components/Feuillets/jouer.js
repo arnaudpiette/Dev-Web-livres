@@ -1,5 +1,5 @@
 import creerFeuillets from './feuillets';
-import { DUREE } from './scenario';
+import { DUREE, LUEUR } from './scenario';
 
 /** Recopie le texte du site, au même endroit, pour l'imprimer sur la première feuille. */
 function imprimer(largeur, hauteur, morceaux) {
@@ -61,7 +61,7 @@ export default function jouer({ imprimes, site, rythme }) {
   const arreter = () => {
     cancelAnimationFrame(image);
     ecoute.abort();
-    racine.classList.remove('feuilletage');
+    racine.classList.remove('feuilletage', 'penombre');
     places.forEach(({ style }) => Object.assign(style, { transform: '', transformOrigin: '' }));
     feuillets.detruire();
   };
@@ -77,6 +77,7 @@ export default function jouer({ imprimes, site, rythme }) {
     avant = maintenant;
     t += (Math.min(ecart, 100) / 1000) * vitesse;
     if (t >= DUREE) { arreter(); return; }
+    if (t >= LUEUR) racine.classList.remove('penombre');
     // Appareil trop lent : des feuilles un peu moins fines plutôt qu'un mouvement haché.
     // Les premières images, ralenties par la préparation, ne comptent pas ; le texte doit rester lisible.
     lentes += t > 0.25 && ecart > 1.6 * rythme && ecart < 400 ? 1 : 0;
@@ -89,7 +90,7 @@ export default function jouer({ imprimes, site, rythme }) {
     image = requestAnimationFrame(avancer);
   };
 
-  racine.classList.add('feuilletage');
+  racine.classList.add('feuilletage', 'penombre');
   ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((geste) => {
     window.addEventListener(geste, presser, { passive: true, signal: ecoute.signal });
   });
