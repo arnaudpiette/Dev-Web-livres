@@ -12,7 +12,7 @@ export default function Couverture() {
   const cache = useOuverture(pathname === APP_ROUTES.HOME);
   return (
     <header className={`${styles.couverture} ${cache ? styles.cachee : ''}`} data-page="site">
-      <h1><img className={styles.logo} src={logo} width="586" height="166" alt="Mon Vieux Grimoire" /></h1>
+      <h1><img className={styles.logo} src={logo} width="590" height="169" alt="Mon Vieux Grimoire" /></h1>
       <p className={styles.signature}>Un livre, ça ne s’oublie&nbsp;pas.</p>
       <div className={styles.actions}>
         <Link className="button" to={APP_ROUTES.GRIMOIRE}>Ouvrir mon grimoire</Link>

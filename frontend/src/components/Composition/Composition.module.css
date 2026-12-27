@@ -1,6 +1,7 @@
 .cadre { position: relative; height: clamp(230px, 44vh, 440px); user-select: none; }
 .lettre { position: absolute; left: 0; top: 0; color: var(--encre); line-height: 1; white-space: pre; transform-origin: 0 0; transform: var(--pose); }
-.orange { color: var(--orange); }
+/* Le citron a besoin d'un contour d'encre pour se lire sur le fond. */
+.vive { color: var(--citron); -webkit-text-stroke: .03em var(--encre); paint-order: stroke fill; }
 .lettre > span { display: inline-block; }
 
 @media (prefers-reduced-motion: no-preference) {

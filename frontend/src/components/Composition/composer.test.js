@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  composer, estOrange, fonteDe, raccourcir,
+  composer, estVive, fonteDe, raccourcir,
 } from './composer';
 
 const mesurer = () => ({ avance: 0.5, base: 0.8, taille: 1 });
@@ -26,11 +26,11 @@ describe('composer', () => {
     for (let i = 0; i < 40; i += 1) expect(fonteDe(i)).not.toBe(fonteDe(i + 1));
   });
 
-  it('garde l’orange en petites touches, jamais côte à côte', () => {
-    const orange = Array.from({ length: 42 }, (_, i) => i).filter((i) => estOrange(i));
-    expect(orange[0]).toBe(2);
-    expect(orange).toHaveLength(6);
-    expect(estOrange(3, { 3: 6 })).toBe(true);
+  it('garde le citron en petites touches, jamais côte à côte', () => {
+    const vives = Array.from({ length: 42 }, (_, i) => i).filter((i) => estVive(i));
+    expect(vives[0]).toBe(2);
+    expect(vives).toHaveLength(6);
+    expect(estVive(3, { 3: 6 })).toBe(true);
   });
 
   it('ne rend rien sans texte', () => expect(composer({ ...cadre, texte: '  ' })).toEqual([]));

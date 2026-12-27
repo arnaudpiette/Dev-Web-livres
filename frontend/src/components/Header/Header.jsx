@@ -17,7 +17,7 @@ export default function Header() {
     <header className={styles.entete} data-page="imprimee">
       {!accueil && (
         <Link to={APP_ROUTES.HOME} className={styles.marque}>
-          <img src={logo} width="586" height="166" alt="Mon Vieux Grimoire, accueil" />
+          <img src={logo} width="590" height="169" alt="Mon Vieux Grimoire, accueil" />
         </Link>
       )}
       <nav aria-label="Navigation principale">

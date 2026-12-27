@@ -4,22 +4,22 @@
 .plateau { position: relative; min-height: 100%; }
 .volume { position: absolute; width: var(--l); height: calc(var(--l) * 1.5); left: var(--x); top: var(--y); transform-origin: 0 0; container-type: inline-size; }
 .glisse { position: absolute; inset: 0; perspective: calc(var(--l) * 5.5); perspective-origin: 50% 46%; }
-.ombreOuverte { opacity: 1; box-shadow: -3cqw 4cqw 5cqw rgb(43 33 24 / .10), -8cqw 11cqw 20cqw rgb(43 33 24 / .15); }
-.ombreGauche { position: absolute; inset: 1.5cqw; left: -98.5cqw; right: 101.5cqw; transform-origin: 100% 50%; border-radius: 1cqw; box-shadow: -3cqw 4cqw 5cqw rgb(43 33 24 / .10), -8cqw 11cqw 20cqw rgb(43 33 24 / .15); }
+.ombreOuverte { opacity: 1; box-shadow: -3cqw 4cqw 5cqw rgb(20 21 14 / .10), -8cqw 11cqw 20cqw rgb(20 21 14 / .15); }
+.ombreGauche { position: absolute; inset: 1.5cqw; left: -98.5cqw; right: 101.5cqw; transform-origin: 100% 50%; border-radius: 1cqw; box-shadow: -3cqw 4cqw 5cqw rgb(20 21 14 / .10), -8cqw 11cqw 20cqw rgb(20 21 14 / .15); }
 
 .dos { position: absolute; inset: 0; background: var(--plat); border-radius: .4cqw 1.3cqw 1.3cqw .4cqw; }
 .feuille {
   isolation: isolate; position: absolute; inset: 1.2cqw 1.5cqw 1.2cqw 0; background: var(--papier); border-radius: 0 .8cqw .8cqw 0;
-  box-shadow: .35cqw 0 0 #EDE8DF, .55cqw 0 0 #D6D0C5, .9cqw 0 0 #F3EFE7;
+  box-shadow: .35cqw 0 0 #E8E6DD, .55cqw 0 0 #D1D0C9, .9cqw 0 0 #F3F1EB;
 }
-.feuille::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(43 33 24 / .16) 0, rgb(43 33 24 / .05) 4%, rgb(43 33 24 / 0) 13%); }
+.feuille::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(20 21 14 / .16) 0, rgb(20 21 14 / .05) 4%, rgb(20 21 14 / 0) 13%); }
 
 .couverture { z-index: 2; position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; transform: rotateY(-180deg); }
 .couverture > * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .plat { position: absolute; inset: 0; container-type: inline-size; transform: translateZ(.6px); }
 .garde { position: absolute; inset: 0; transform: rotateY(180deg); background: var(--plat); border-radius: 1.3cqw .4cqw .4cqw 1.3cqw; }
 .gardePapier { position: absolute; inset: 1.2cqw 0 1.2cqw 1.5cqw; background: var(--papier); border-radius: .5cqw 0 0 .5cqw; display: flex; overflow: hidden; }
-.gardePapier::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgb(43 33 24 / .13) 0, rgb(43 33 24 / .04) 4%, rgb(43 33 24 / 0) 12%); }
+.gardePapier::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgb(20 21 14 / .13) 0, rgb(20 21 14 / .04) 4%, rgb(20 21 14 / 0) 12%); }
 
 .penombre { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; background: var(--encre); opacity: 0; }
 
@@ -34,7 +34,7 @@
 
 /* Une seule colonne : la page se déploie sous le livre */
 .panneau { position: absolute; left: 0; right: 0; top: calc(var(--y) + var(--l) * 1.5 + 28px); padding: 0 20px calc(32px + env(safe-area-inset-bottom)); }
-.panneau > * { height: auto; max-width: 480px; margin: 0 auto; padding: 24px; background: var(--papier); border-radius: 4px; box-shadow: 0 1px 0 #D6D0C5, 0 14px 30px rgb(43 33 24 / .10); }
+.panneau > * { height: auto; max-width: 480px; margin: 0 auto; padding: 24px; background: var(--papier); border-radius: 4px; box-shadow: 0 1px 0 #D1D0C9, 0 14px 30px rgb(20 21 14 / .10); }
 .colonne .infos { padding: 20px 22px 20px 18px; }
 .colonne .infos .auteur { font-size: 1rem; margin-top: 10px; }
 

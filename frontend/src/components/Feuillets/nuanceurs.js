@@ -77,6 +77,7 @@ uniform sampler2D encre;
 uniform sampler2D pageRecto;
 uniform sampler2D pageVerso;
 uniform vec3 teinte;
+uniform vec3 pate;
 out vec4 couleur;
 
 float hasard(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
@@ -117,7 +118,7 @@ void main() {
   float unite = max(etendue.x, etendue.y) / 1000.;
   float face = dot(n, soleil) / soleil.z;
   float jour = eclaire(point + n * 5. * unite);
-  vec3 ambiante = vec3(.77, .782, .815);
+  vec3 ambiante = vec3(.835, .83, .81);
   vec3 c = ambiante * mix(.9, 1., n.z * n.z)
     + (1. - ambiante) * (clamp(face, 0., 1.3) * jour + .78 * max(-face, 0.)); // le papier est un peu translucide
   // Une lampe en haut à gauche, et le grain du papier.
@@ -134,12 +135,13 @@ void main() {
     couleur = vec4(c - bas, 1. - bas);
     return;
   }
+  c *= pate;
   // Le texte de ce côté, et celui de l'autre côté qui transparaît à peine.
   float devant = imprimee ? 0. : texture(pageRecto, repere, -.6).r;
   float derriere = texture(pageVerso, vec2(1. - repere.x, repere.y), -.6).r;
   float depot = recto ? devant + .05 * derriere * (imprimee ? vie : 1.) : derriere + .05 * devant;
   depot = min(depot, 1.) * (.9 + .16 * grain(repere * feuille.zw / unite * .7));
-  c = mix(c, teinte * (.35 + .65 * c), depot);
+  c = mix(c, teinte + .1 * c, depot);
   if (imprimee) {
     vec2 uv = vec2(feuille.x + repere.x * feuille.z, feuille.y + repere.y * feuille.w) / etendue;
     if (all(greaterThan(uv, vec2(0.))) && all(lessThan(uv, vec2(1.)))) {

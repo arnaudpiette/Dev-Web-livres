@@ -6,7 +6,8 @@ import TEXTES from './textes';
 const COLONNES = 72;
 const LIGNES = 64;
 const CARTE = 1024;
-const TEINTE = [0.06, 0.14, 0.95]; // --encre, le bleu du logo
+const TEINTE = [1, 2, 0].map((v) => v / 255); // --encre
+const PATE = [243, 241, 235].map((v) => v / 255); // --fond : à plat, la feuille se confond avec le site
 const VOILE = 2; // la carte d'ombre, lue une seconde fois
 const PAGES = 3; // première unité de texture des pages imprimées
 const SOLEIL = [-0.3, -0.34, 0.89];
@@ -213,6 +214,7 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
       gl.uniform1i(lieux.pageRecto, PAGES);
       gl.uniform1i(lieux.pageVerso, PAGES);
       gl.uniform3fv(lieux.teinte, TEINTE);
+      gl.uniform3fv(lieux.pate, PATE);
       poserFeuilles(papier, t);
       // Le site en dernier : seul ce qui reste découvert est calculé.
       gl.uniform1i(lieux.sol, 1);

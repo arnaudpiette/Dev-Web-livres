@@ -1,5 +1,5 @@
 const LARGEUR = 2048; // assez pour rester net en gros plan
-const POLICE = '"Libre Baskerville", Georgia, serif';
+const POLICE = '"Young Serif", Georgia, serif';
 
 /** Coupe un paragraphe en lignes ; `place(i)` donne le retrait et la largeur de la ligne i. */
 export function couper(texte, place, mesurer) {

@@ -1,5 +1,5 @@
-.etoiles { display: flex; gap: 3px; color: var(--orange); }
+.etoiles { display: flex; gap: 3px; color: var(--encre); }
 .etoiles svg { width: 20px; height: 20px; }
 .pleine, .vide { stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
-.pleine { fill: currentColor; }
+.pleine { fill: var(--citron); }
 .vide { fill: none; }
