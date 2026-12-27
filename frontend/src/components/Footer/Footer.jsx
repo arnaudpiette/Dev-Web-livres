@@ -5,8 +5,10 @@ export default function Footer() {
     <footer className={styles.pied}>
       <p>Mon Vieux Grimoire, carnet de lecture</p>
       <p>
-        {'Couvertures : '}
+        {'Livres et couvertures : '}
         <a href="https://openlibrary.org" target="_blank" rel="noreferrer">Open Library</a>
+        {', '}
+        <a href="https://catalogue.bnf.fr" target="_blank" rel="noreferrer">BnF</a>
       </p>
     </footer>
   );

@@ -16,7 +16,7 @@ Ce projet est parti du projet 6 du parcours Développeur web d'OpenClassrooms, d
 - **La page s'enregistre seule.** Une note ou un texte commencé sans compte est repris après la connexion. Une session expirée ou une panne de réseau ne fait rien perdre.
 - **Les pages sont privées.** Le serveur ne les donne qu'à leur auteur. Seule la moyenne des notes est publique.
 - **Un livre se partage.** Le bouton « Partager » copie son lien, ou ouvre le partage du téléphone. Notes et textes personnels n'y figurent jamais.
-- **L'ajout est rapide.** On tape un titre, Open Library propose le livre, et un doublon est signalé avant d'être créé.
+- **L'ajout est rapide.** On tape un titre, Open Library ou la BnF propose le livre, et un doublon est signalé avant d'être créé.
 - **Un compte démo** s'ouvre en un clic. Ce qu'on y ajoute reste invisible pour les autres, et il est remis en état chaque jour.
 
 ## Essayer sur son ordinateur
@@ -81,4 +81,4 @@ Quelques choix :
 
 ## Crédits
 
-Informations et couvertures : [Open Library](https://openlibrary.org). Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.
+Informations et couvertures : [Open Library](https://openlibrary.org). Informations complémentaires : [catalogue général de la BnF](https://catalogue.bnf.fr), sous Licence Ouverte. Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.

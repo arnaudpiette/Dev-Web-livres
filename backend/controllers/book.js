@@ -7,7 +7,7 @@ const { ErreurHttp, estDoublon } = require('../utils/erreurs');
 const GENRES = require('../utils/genres');
 const { enregistrerCouverture, enregistrerImage, supprimerImage } = require('../utils/images');
 const { noter, retirerNote } = require('../utils/notes');
-const { chercherOuvrages } = require('../utils/openLibrary');
+const { trierOuvrages } = require('../utils/openLibrary');
 const { lireCoverId, lireLivreEnvoye, lireNote } = require('../utils/validation');
 
 const introuvable = () => new ErreurHttp(404, 'Ce livre n’est plus au catalogue.');
@@ -67,10 +67,8 @@ exports.getOneBook = async (req, res) => {
   res.json(book);
 };
 
-exports.chercherSuggestions = async (req, res) => {
-  const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
-  if (q.length < 3) throw new ErreurHttp(400, 'Tapez au moins trois lettres.');
-  const ouvrages = await chercherOuvrages(q);
+exports.trierSuggestions = async (req, res) => {
+  const ouvrages = trierOuvrages(req.body?.fiches);
   res.json(await Promise.all(ouvrages.map(async (ouvrage) => ({
     ...ouvrage,
     book: await trouverDoublon(Book, ouvrage, req.auth.userId),

@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import Livre from '../Livre/Livre';
-import { chercherOuvrages } from '../../lib/api';
+import chercherOuvrages from '../../lib/ouvrages';
 import { useSession } from '../../lib/SessionContext';
 import styles from './ChercherOuvrage.module.css';
 
 const VIDE = { statut: 'repos', ouvrages: [], message: '' };
 
-/** Cherche un titre dans Open Library. La saisie à la main reste toujours proposée. */
+/** Cherche un titre dans Open Library, puis à la BnF. La saisie à la main reste toujours proposée. */
 export default function ChercherOuvrage({ onChoix, onManuel, onSaisie }) {
   const { expirer } = useSession();
   const [q, setQ] = useState('');

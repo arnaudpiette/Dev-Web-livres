@@ -123,6 +123,7 @@ describe('Cloudinary', () => {
 });
 
 describe('Open Library', () => {
+  const trier = (fiches) => appel('post', '/api/books/suggestions').send({ fiches });
   const docs = [{
     title: 'The Plague', author_name: ['Albert Camus'], first_publish_year: 1942, cover_i: 1,
     editions: { docs: [{ title: 'la peste', cover_i: 2, language: ['fre'] }] },
@@ -130,51 +131,48 @@ describe('Open Library', () => {
 
   it('propose l’édition française et signale les livres déjà au catalogue', async (t) => {
     const existant = await appel('post', '/api/books').send({ ...DUNE, title: 'La Peste', author: 'Albert Camus' }).expect(201);
-    const adresses = simulerReseau(t, () => Response.json({ docs }));
-    const { body } = await appel('get', '/api/books/suggestions?q=la peste').expect(200);
+    const adresses = simulerReseau(t, () => { throw new Error('le serveur ne cherche pas lui-même'); });
+    const { body } = await trier(docs).expect(200);
     assert.equal(body.length, 1);
     assert.equal(body[0].title, 'La peste');
     assert.equal(body[0].year, 1942);
     assert.equal(body[0].coverId, 2);
     assert.equal(body[0].book.id, existant.body.id);
-    await appel('get', '/api/books/suggestions?q=LA PESTE').expect(200);
-    assert.equal(adresses.length, 1); // deuxième recherche servie par le cache
-    await request(app).get('/api/books/suggestions?q=la peste').expect(401);
-    await appel('get', '/api/books/suggestions?q=la').expect(400);
+    assert.equal(adresses.length, 0);
+    await request(app).post('/api/books/suggestions').send({ fiches: docs }).expect(401);
   });
 
-  it('retire les images pour adultes, et garde les romans sans leur couverture', async (t) => {
+  it('retire les images pour adultes, et garde les romans sans leur couverture', async () => {
     const fiche = (title, subject, auteur = 'Essai') => ({
       title, subject, author_name: [auteur], first_publish_year: 1999, cover_i: 7,
     });
-    simulerReseau(t, () => Response.json({
-      docs: [
-        fiche('Calendrier', ['Photography of men', 'Photography, erotic'], 'Studio'),
-        fiche('Nus', ['Photography of the nude'], 'Studio'),
-        fiche('Autre album, sans sujet', undefined, 'Studio'),
-        fiche('Bande dessinée', ['Comics & graphic novels, erotica'], 'Dessinateur'),
-        fiche('Les Liaisons dangereuses', ['French fiction', 'Fiction, erotica, general']),
-        fiche('Delta de Vénus', ['Histoires érotiques']),
-        fiche('La Sclérose', ['Sclerotic diseases']),
-        fiche('Le Nu dans la peinture', ['Nude in art']),
-        fiche('Sans sujet', undefined),
-      ],
-    }));
-    const { body } = await appel('get', '/api/books/suggestions?q=filtre').expect(200);
+    const { body } = await trier([
+      fiche('Calendrier', ['Photography of men', 'Photography, erotic'], 'Studio'),
+      fiche('Nus', ['Photography of the nude'], 'Studio'),
+      fiche('Autre album, sans sujet', undefined, 'Studio'),
+      fiche('Bande dessinée', ['Comics & graphic novels, erotica'], 'Dessinateur'),
+      fiche('Les Liaisons dangereuses', ['French fiction', 'Fiction, erotica, general']),
+      fiche('Delta de Vénus', ['Histoires érotiques']),
+      fiche('La Sclérose', ['Sclerotic diseases']),
+      fiche('Le Nu dans la peinture', ['Nude in art']),
+      fiche('Sans sujet', undefined),
+    ]).expect(200);
     assert.deepEqual(body.map((b) => [b.title, b.coverId]), [
       ['Autre album, sans sujet', null], ['Les Liaisons dangereuses', null], ['Delta de Vénus', null],
       ['La Sclérose', 7], ['Le Nu dans la peinture', 7], ['Sans sujet', 7],
     ]);
   });
 
-  it('explique une panne ou un délai dépassé', async (t) => {
-    const cas = [() => { throw new DOMException('délai', 'TimeoutError'); }, () => new Response('', { status: 500 }), () => new Response('<html>')];
-    let i = 0;
-    simulerReseau(t, () => cas[i]());
-    for (; i < cas.length; i += 1) {
-      const { body } = await appel('get', `/api/books/suggestions?q=panne${i}`).expect(503);
-      assert.match(body.message, /saisir le livre vous-même/);
-    }
+  it('ignore les fiches abîmées et refuse une demande sans liste', async () => {
+    const { body } = await trier([
+      null, 'texte', [], { title: 'Sans auteur', editions: { docs: [{ language: 5 }] } }, { title: { $ne: 1 }, author_name: ['A'] }, { title: 'x'.repeat(201), author_name: ['A'] },
+      { title: 'Bon', author_name: ['A'], cover_i: 'https://ailleurs.fr/a.jpg', first_publish_year: 'abc' },
+    ]).expect(200);
+    assert.deepEqual(body, [{
+      title: 'Bon', author: 'A', year: null, coverId: null, imageUrl: null, book: null,
+    }]);
+    await trier({ $ne: 1 }).expect(400);
+    await appel('post', '/api/books/suggestions').expect(400);
   });
 
   it('copie la couverture en suivant archive.org, et aucun autre domaine', async (t) => {
