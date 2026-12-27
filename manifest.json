@@ -1,0 +1,10 @@
+{
+  "short_name": "Grimoire",
+  "name": "Mon Vieux Grimoire",
+  "lang": "fr",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "start_url": ".",
+  "display": "browser",
+  "theme_color": "#F3F1EB",
+  "background_color": "#F3F1EB"
+}
