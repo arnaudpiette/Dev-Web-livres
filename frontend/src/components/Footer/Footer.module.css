@@ -1,1 +1,18 @@
-.pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 32px var(--marge); font-size: .875rem; color: var(--encre-2); }
+/* Une quatrième de couverture : l'encre en aplat, le papier et le citron dessus. */
+.pied { padding: clamp(48px, 7vw, 88px) var(--marge) 28px; background: var(--encre); color: var(--papier); }
+.pied > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+.marque { grid-column: 1 / -1; }
+.marque img { width: 190px; height: auto; }
+.marque p { max-width: 28ch; text-wrap: balance; margin-top: 20px; font: 400 1.0625rem/1.45 var(--titre); }
+.pied h2 { margin-bottom: 8px; font: 400 1.0625rem/1.4 var(--titre); color: var(--citron); }
+.pied a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.pied a:hover { color: var(--citron); text-decoration: underline; }
+.pied a:focus-visible { outline-color: var(--citron); }
+.pied li { font-size: .9375rem; }
+.bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: clamp(40px, 6vw, 72px); padding-top: 20px; border-top: 1px solid rgb(253 252 248 / .24); font-size: .875rem; }
+@media (min-width: 900px) {
+  .colonnes { grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; }
+  .marque { grid-column: auto; }
+  .marque img { width: 230px; }
+}

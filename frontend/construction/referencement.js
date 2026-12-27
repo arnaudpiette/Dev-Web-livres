@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import {
   ACCUEIL, NOM, descriptionLivre, titreLivre,
 } from '../src/lib/seo';
+import { INFORMATIONS } from '../src/lib/informations';
 
 const echapper = (texte) => String(texte)
   .replace(/&/g, '&amp;')
@@ -99,8 +100,16 @@ export default function referencement({ site, officiel, lireCatalogue }) {
         `<h1>${echapper(livre.title)}</h1><p>${echapper(descriptionLivre(livre))}</p><p><a href="${site}/">Tout le catalogue</a></p>`,
       ));
 
+      INFORMATIONS.forEach(({ chemin, titre, description }) => ecrire(
+        `${chemin.slice(1)}.html`,
+        entete({
+          titre: `${titre} | ${NOM}`, description, url: `${officiel}${chemin}`, image: partage,
+        }),
+        `<h1>${echapper(titre)}</h1><p>${echapper(description)}</p>`,
+      ));
+
       if (site !== officiel) return;
-      const adresses = [`${officiel}/`, ...livres.map(adresse)];
+      const adresses = [`${officiel}/`, ...livres.map(adresse), ...INFORMATIONS.map(({ chemin }) => `${officiel}${chemin}`)];
       writeFileSync(join(dossier, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${adresses.map((a) => `  <url><loc>${echapper(a)}</loc></url>`).join('\n')}\n</urlset>\n`);
       writeFileSync(join(dossier, 'robots.txt'), `User-agent: *\nDisallow:\n\nSitemap: ${officiel}/sitemap.xml\n`);
     },
