@@ -91,7 +91,13 @@ Si Vercel a donné une autre adresse que prévu :
 
 ## La veille de Render
 
-En offre gratuite, l'API s'endort après 15 minutes sans visite et met environ une minute à revenir. Le site prévient le visiteur au bout de 4 secondes. Pour l'éviter :
+En offre gratuite, l'API s'endort après 15 minutes sans visite et met environ une minute à revenir. Le visiteur n'attend pas pour voir les livres : le site embarque une copie du catalogue public, prise à sa construction, et la montre si l'API n'a pas répondu en 0,6 seconde. Recherche, filtres et ouverture d'un livre fonctionnent sur cette copie, puis l'API prend le relais.
+
+- La copie date de la dernière publication : un livre ajouté depuis n'apparaît qu'une fois l'API réveillée. Republiez le site après un gros ajout.
+- À la construction, l'API doit répondre (jusqu'à 100 secondes). Sinon le site se construit sans copie, avec un avertissement.
+- Se connecter, ouvrir le compte démo ou « Mon grimoire » demande toujours l'API : le site prévient au bout de 4 secondes.
+
+Pour supprimer aussi cette attente :
 
 - **Offre payante de Render :** l'API ne s'endort plus. C'est le plus sûr quand le portfolio circule.
 - **Appel régulier :** un service de surveillance appelle `/api/sante` toutes les 10 minutes. Cela consomme jusqu'à 744 des 750 heures gratuites du mois, partagées entre toutes les API gratuites du même espace Render.

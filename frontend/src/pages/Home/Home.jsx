@@ -21,7 +21,7 @@ export default function Home() {
   const genre = params.get('genre') ?? '';
   const tri = TRIS.some(([cle]) => cle === params.get('tri')) ? params.get('tri') : TRIS[0][0];
   const {
-    books, total, page, pages, statut, suite, recharger, remplacer, chargerSuite,
+    books, total, page, pages, genres: genresCopie, statut, suite, recharger, remplacer, chargerSuite,
   } = useCatalogue({ q, genre, tri }, user?.userId);
   const attenteLongue = useAttenteLongue(statut === 'charge');
 
@@ -45,14 +45,18 @@ export default function Home() {
     }, { replace: true, preventScrollReset: true });
   }, [setParams]);
 
+  const affiche = statut === 'pret' || statut === 'copie';
   const filtre = !!(q || genre);
   let contenu;
   if (statut === 'erreur') {
     contenu = (
-      <div className={styles.message} role="alert">
-        <p>Le catalogue n’a pas pu être chargé.</p>
-        <button className="button" type="button" onClick={recharger}>Réessayer</button>
-      </div>
+      <>
+        <div className={styles.message} role="alert">
+          <p>{books.length ? 'Le serveur ne répond pas. Voici le catalogue tel qu’il était à la dernière mise à jour du site.' : 'Le catalogue n’a pas pu être chargé.'}</p>
+          <button className="button" type="button" onClick={recharger}>Réessayer</button>
+        </div>
+        {books.length > 0 && <Grille books={books} />}
+      </>
     );
   } else if (books.length) {
     contenu = <Grille books={books} occupee={statut === 'charge'} />;
@@ -77,13 +81,13 @@ export default function Home() {
       <Couverture />
       <section id="catalogue" className={styles.catalogue} tabIndex={-1} data-repli aria-labelledby="titre-catalogue">
         <h2 id="titre-catalogue"><span className="rubrique">Le catalogue</span></h2>
-        <Filtres q={q} genre={genre} tri={tri} genres={genres} onChange={changer} />
+        <Filtres q={q} genre={genre} tri={tri} genres={genres.length ? genres : genresCopie} onChange={changer} />
         <p className="sr-only" role="status">
-          {statut === 'pret' && (total > 1 ? `${total} livres` : `${total} livre`)}
+          {affiche && (total > 1 ? `${total} livres` : `${total} livre`)}
         </p>
         {attenteLongue && <p className={styles.patience} role="status">Le serveur se réveille, cela peut prendre une minute.</p>}
         {contenu}
-        {statut === 'pret' && page < pages && (
+        {affiche && page < pages && (
           <div className={styles.suite}>
             {suite === 'erreur' && <p role="alert">La suite n’a pas pu être chargée.</p>}
             <button className="button button-discret" type="button" disabled={suite === 'charge'} onClick={chargerSuite}>
