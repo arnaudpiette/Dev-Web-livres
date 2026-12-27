@@ -20,3 +20,9 @@
   .entete nav { gap: 0 clamp(8px, 4vw, 18px); }
   .entete nav a, .entete nav button { font-size: .875rem; }
 }
+/* Les plus petits écrans : mêmes textes, un peu plus serrés, pour garder la marge de droite. */
+@media (max-width: 359px) {
+  .entete { gap: 6px; }
+  .entete nav { gap: 0 8px; }
+  .entete nav a, .entete nav button { font-size: .8125rem; }
+}
