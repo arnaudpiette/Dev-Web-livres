@@ -1,4 +1,4 @@
-import{a as e,i as t,n}from"./index-BqQV3Nbn.js";var r=`#version 300 es
+import{a as e,i as t,n}from"./index-CU-J6tTk.js";var r=`#version 300 es
 precision highp float;
 in vec2 place;
 uniform mat4 vue;
