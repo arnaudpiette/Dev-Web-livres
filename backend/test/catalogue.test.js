@@ -115,7 +115,8 @@ describe('filtre, tri et pages', () => {
   it('liste les genres', async () => {
     const { body } = await request(app).get('/api/books/genres').expect(200);
     assert.deepEqual(body.presents, ['Roman', 'Science-fiction', 'Théâtre']);
-    ['Poésie', 'Horreur', 'Nouvelles'].forEach((genre) => assert.ok(body.tous.includes(genre)));
+    ['Littérature', 'Poésie', 'Horreur', 'Nouvelles', 'Thriller'].forEach((genre) => assert.ok(body.tous.includes(genre)));
+    assert.ok(!body.tous.includes('Policier')); // réuni avec Thriller
   });
 });
 
