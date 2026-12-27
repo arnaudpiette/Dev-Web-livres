@@ -47,7 +47,7 @@ export default function SignIn({ inscription = false }) {
 
   return (
     <main className="content-container page-courte">
-      <h1>{titre}</h1>
+      <h1><span className="rubrique">{titre}</span></h1>
       {attendue && <p>{`Votre page sur « ${attendue.title} » vous attend. Elle sera enregistrée juste après.`}</p>}
       <form className="formulaire" onSubmit={handleSubmit(envoyer)} noValidate>
         <Champ libelle="Adresse e-mail" type="email" autoComplete="email" erreur={errors.email} {...register('email', REGLES.email)} />

@@ -3,6 +3,3 @@
 
 .page { overflow-x: clip; padding-top: clamp(16px, 2.4vw, 32px); }
 .recherche, .fiche { margin-top: clamp(28px, 4vw, 56px); }
-
-.page :global(.champ-texte) :is(input:not([type="file"]), select) { min-height: 52px; padding-left: 24px; font-family: var(--titre); }
-.page .recherche :global(.champ-texte) input { padding: clamp(12px, 1.6vw, 20px) clamp(24px, 3vw, 40px); border-color: var(--encre); font-size: clamp(1.375rem, 2.8vw, 2.125rem); line-height: 1.3; }

@@ -27,7 +27,7 @@ export default function UpdateBook() {
 
   return (
     <main className="content-container">
-      <h1 className={styles.titre}>Modifier le livre</h1>
+      <h1 className={styles.titre}><span className="rubrique">Modifier le livre</span></h1>
       {contenu}
     </main>
   );

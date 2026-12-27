@@ -95,19 +95,21 @@ export default function Grimoire() {
       <>
         {enCours.length > 0 && (
           <section className={styles.enCours} aria-labelledby="en-cours">
-            <h2 id="en-cours">{enCours.length > 1 ? 'Lectures en cours' : 'Lecture en cours'}</h2>
-            <Grille books={enCours} racine={RACINE} legende={sansLegende} />
+            <h2 id="en-cours">
+              <span className="rubrique">{enCours.length > 1 ? 'Lectures en cours' : 'Lecture en cours'}</span>
+            </h2>
+            <Grille books={enCours} prioritaires={4} racine={RACINE} legende={sansLegende} />
           </section>
         )}
         {aLire.length > 0 && (
           <section aria-labelledby="a-lire">
-            <h2 id="a-lire">À lire</h2>
-            <Grille books={aLire} racine={RACINE} legende={sansLegende} />
+            <h2 id="a-lire"><span className="rubrique">À lire</span></h2>
+            <Grille books={aLire} prioritaires={4} racine={RACINE} legende={sansLegende} />
           </section>
         )}
         {lus.length > 0 && (
           <section aria-labelledby="lus">
-            <h2 id="lus">Lus</h2>
+            <h2 id="lus"><span className="rubrique">Lus</span></h2>
             <Grille books={lus} racine={RACINE} legende={legendeLus} />
           </section>
         )}
@@ -118,7 +120,7 @@ export default function Grimoire() {
   return (
     <main className={styles.fond}>
       <div className={`content-container ${styles.page}`} tabIndex={-1} data-repli>
-        <h1>Mon grimoire</h1>
+        <h1><span className="rubrique">Mon grimoire</span></h1>
         {user?.demo && (
           <p className={styles.demo}>Vous êtes dans le compte démo, partagé et remis en état chaque jour.</p>
         )}

@@ -13,7 +13,7 @@ export default function Couverture() {
   return (
     <header className={`${styles.couverture} ${cache ? styles.cachee : ''}`} data-page="site" data-attente={cache || undefined}>
       <h1><img className={styles.logo} src={logo} width="586" height="166" alt="Mon Vieux Grimoire" /></h1>
-      <p className={styles.signature}>Un livre, ça ne s’oublie&nbsp;pas.</p>
+      <p className={styles.signature}>Lisez. Vibrez. Rêvez. Partagez.</p>
       <div className={styles.actions}>
         <Link className="button" to={APP_ROUTES.GRIMOIRE}>Ouvrir mon grimoire</Link>
         {!user && <BoutonDemo />}
