@@ -3,6 +3,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import BookForm from '../../components/Books/BookForm/BookForm';
 import { lireLivre } from '../../lib/api';
 import { lireBrouillon } from '../../lib/brouillon';
+import { decrire } from '../../lib/seo';
 import styles from '../AddBook/AddBook.module.css';
 
 export default function UpdateBook() {
@@ -12,7 +13,7 @@ export default function UpdateBook() {
   const [erreur, setErreur] = useState('');
 
   useEffect(() => {
-    document.title = 'Modifier le livre, Mon Vieux Grimoire';
+    decrire('Modifier le livre, Mon Vieux Grimoire');
     const controle = new AbortController();
     lireLivre(id, controle.signal)
       .then((lu) => setBook({ ...lu, ...lireBrouillon(pathname) }))

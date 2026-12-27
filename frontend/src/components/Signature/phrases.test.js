@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MOTS, programmer, SIGNATURE } from './phrases';
 
 describe('signature', () => {
-  it('reste sept secondes sur la phrase d’origine à chaque tour', () => {
-    [0, 1, 5].forEach((tour) => {
+  it('reste sept secondes sur la phrase d’origine à chaque retour', () => {
+    [1, 2, 5].forEach((tour) => {
       const seule = programmer(tour).filter(({ mots }) => mots.join() === SIGNATURE.join());
       expect(seule.reduce((s, { duree }) => s + duree, 0)).toBe(7000);
     });
@@ -28,8 +28,15 @@ describe('signature', () => {
     });
   });
 
+  it('commence, au chargement, par écrire la signature depuis rien', () => {
+    const [debut, ...suite] = programmer(0);
+    expect(debut.mots.join('')).toBe('');
+    const attente = suite.slice(0, suite.findIndex(({ trait }) => trait)).reduce((s, { duree }) => s + duree, 0);
+    expect(attente).toBeLessThan(2500);
+  });
+
   it('place le curseur sur le mot qui change, et l’enlève au repos', () => {
-    const [seule, surlignee, ...frappe] = programmer(0);
+    const [seule, surlignee, ...frappe] = programmer(1);
     expect([seule.curseur, surlignee.curseur]).toEqual([undefined, undefined]);
     frappe.forEach(({ mots, curseur }, i) => {
       const avant = i ? frappe[i - 1].mots : SIGNATURE;

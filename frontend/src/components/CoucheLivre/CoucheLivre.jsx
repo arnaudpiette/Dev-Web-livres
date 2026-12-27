@@ -7,15 +7,17 @@ import { livrePropType } from '../Livre/Livre';
 import LivreOuvert from '../LivreOuvert/LivreOuvert';
 import { lireLivre } from '../../lib/api';
 import { patienter } from '../../lib/copie';
+import { decrire, titreLivre } from '../../lib/seo';
 import { useSession } from '../../lib/SessionContext';
 import styles from './CoucheLivre.module.css';
 
 /**
  * Le livre de l'adresse, ouvert par-dessus la page. `books` : ceux que la page affiche déjà.
+ * `reference` : la page est publique, à proposer aux moteurs de recherche.
  * `racine` : l'adresse de la page une fois le livre refermé.
  */
 export default function CoucheLivre({
-  books, racine, titre, onLivre, onSupprime, pages = undefined, onPage = undefined,
+  books, racine, titre, onLivre, onSupprime, pages = undefined, onPage = undefined, reference = false,
 }) {
   const { id } = useParams();
   const { user } = useSession();
@@ -57,8 +59,10 @@ export default function CoucheLivre({
 
   const ouvert = montes.find((b) => b.id === id);
   useEffect(() => {
-    document.title = ouvert ? `${ouvert.title}, Mon Vieux Grimoire` : titre;
-  }, [ouvert, titre]);
+    if (id && !ouvert && !echec) return; // le livre arrive : la page garde le titre qu'elle a
+    const chemin = id ? `/livre/${id}` : '/';
+    decrire(ouvert ? titreLivre(ouvert) : titre, reference && !(id && echec) ? chemin : undefined);
+  }, [id, echec, ouvert, titre, reference]);
 
   // Un double appui ne doit pas reculer de deux pages.
   const quitte = useRef(null);
@@ -114,4 +118,5 @@ CoucheLivre.propTypes = {
   onSupprime: PropTypes.func.isRequired,
   pages: PropTypes.instanceOf(Map),
   onPage: PropTypes.func,
+  reference: PropTypes.bool,
 };

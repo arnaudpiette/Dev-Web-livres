@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { DUREE } from '../Feuillets/scenario';
 import { programmer, SIGNATURE } from './phrases';
 import styles from './Signature.module.css';
 
 const DEBUT = { tour: 0, rang: 0, temps: programmer(0) };
+const REPRISE = { tour: 1, rang: 1, temps: programmer(1).map((t, i) => (i === 1 ? { ...t, duree: 300 } : t)) };
+const VISIBLE = 2700; // la dernière page qui tourne laisse voir la signature
 const REPOS = { mots: SIGNATURE, trait: true };
 const calme = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -24,12 +25,20 @@ export default function Signature({ active }) {
   } = enMarche ? moment.temps[moment.rang] : REPOS;
 
   useEffect(() => {
-    if (!enMarche) { setMoment(DEBUT); return undefined; }
-    // La première fois, les pages finissent d'abord de tourner.
-    const ouverture = document.documentElement.classList.contains('feuilletage') ? DUREE * 1000 : 0;
-    const minuterie = setTimeout(() => setMoment(avancer), moment.temps[moment.rang].duree + ouverture);
-    return () => clearTimeout(minuterie);
-  }, [enMarche, moment]);
+    if (!enMarche) { setMoment(pause ? REPRISE : DEBUT); return undefined; }
+    const suite = () => setMoment(avancer);
+    const { duree } = moment.temps[moment.rang];
+    const racine = document.documentElement;
+    if (moment !== DEBUT || !racine.classList.contains('feuilletage')) {
+      const minuterie = setTimeout(suite, duree);
+      return () => clearTimeout(minuterie);
+    }
+    // À l'ouverture du site, on écrit dès que la dernière page le permet, ou qu'un geste abrège tout.
+    const minuterie = setTimeout(suite, VISIBLE);
+    const guet = new MutationObserver(() => { if (!racine.classList.contains('feuilletage')) suite(); });
+    guet.observe(racine, { attributeFilter: ['class'] });
+    return () => { clearTimeout(minuterie); guet.disconnect(); };
+  }, [enMarche, pause, moment]);
 
   return (
     <>
