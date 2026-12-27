@@ -10,6 +10,12 @@ const IMAGES_ADULTES = /photograph.*\b(erotic|nude)|\berotic (photograph|comic)|
 // Romans : « Les Liaisons dangereuses » en fait partie. On les garde, sans leur couverture.
 const EROTIQUE = /(^|[^\p{L}])[eé]roti/iu;
 
+/** Références qui permettent au navigateur de trouver une couverture à la BnF. */
+const lireNotices = (doc) => (Array.isArray(doc.notices) ? doc.notices : []).slice(0, 3).map((n) => ({
+  ...(/^cb\d{8}[0-9a-z]$/.test(n?.ark) && { ark: n.ark }),
+  ...(/^(\d{9}[\dX]|\d{13})$/.test(n?.isbn) && { isbn: n.isbn }),
+})).filter((n) => n.ark || n.isbn);
+
 const sujetsDe = (doc) => (Array.isArray(doc.subject) ? doc.subject.filter((s) => typeof s === 'string') : []);
 const pourAdultes = (doc) => sujetsDe(doc).some((s) => IMAGES_ADULTES.test(s));
 
@@ -24,12 +30,14 @@ function versSuggestion(doc, sansCouverture) {
   const author = auteur.replace(/\s*\[[^\]]*\]/g, '').trim(); // « Emile [pseud.] Ajar »
   if (!author) return null;
   const coverId = sansCouverture ? null : [francaise?.cover_i, doc.cover_i].find((id) => Number.isSafeInteger(id) && id > 0) ?? null;
+  const notices = coverId || sansCouverture ? [] : lireNotices(doc);
   return {
     title: title[0].toUpperCase() + title.slice(1),
     author,
     year: Number.isInteger(doc.first_publish_year) ? doc.first_publish_year : null,
     coverId,
     imageUrl: coverId && adresseCouverture(coverId, 'M'),
+    ...(notices.length && { notices }),
   };
 }
 

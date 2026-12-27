@@ -81,4 +81,4 @@ Quelques choix :
 
 ## Crédits
 
-Informations et couvertures : [Open Library](https://openlibrary.org). Informations complémentaires : [catalogue général de la BnF](https://catalogue.bnf.fr), sous Licence Ouverte. Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.
+Informations et couvertures : [Open Library](https://openlibrary.org). Informations et couvertures complémentaires : [Bibliothèque nationale de France](https://catalogue.bnf.fr), sous Licence Ouverte, récupérées le jour de l'ajout du livre. Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.
