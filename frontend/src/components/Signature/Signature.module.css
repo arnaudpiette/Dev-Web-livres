@@ -3,7 +3,10 @@
   font: 400 clamp(1.375rem, 2.7vw, 2.375rem)/1.25 var(--titre); letter-spacing: -.015em;
 }
 .signature span { display: flex; justify-content: center; gap: .26em; }
-.signature b { font: inherit; }
+.signature b { position: relative; min-height: 1.25em; font: inherit; }
+.signature b[data-curseur]::after { content: ""; position: absolute; left: calc(100% + .05em); top: .14em; width: max(2px, .06em); height: 1em; background: var(--encre); }
+.signature b[data-curseur="attend"]::after { animation: clignoter .8s steps(1) infinite; }
+@keyframes clignoter { 50% { opacity: 0; } }
 .signature b[data-trait] { padding: 0 .14em; margin: 0 -.14em; background: linear-gradient(var(--citron) 0 0) 0 82% / 100% .56em no-repeat; }
 /* Sur téléphone, deux mots par ligne : les plus longs tiennent, en plus grand. */
 @media (max-width: 599px) { .signature { flex-direction: column; font-size: clamp(1.125rem, 6.5vw, 1.875rem); } }

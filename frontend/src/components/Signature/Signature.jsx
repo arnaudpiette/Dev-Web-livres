@@ -13,13 +13,15 @@ function avancer({ tour, rang, temps }) {
   return { tour: tour + 1, rang: 0, temps: programmer(tour + 1) };
 }
 
-/** La signature du site. Ses mots changent par coupes franches, puis elle revient, « Partagez » surligné. */
+/** La signature du site. Ses mots se réécrivent lettre par lettre, puis elle revient, « Partagez » surligné. */
 export default function Signature({ active }) {
   const [anime] = useState(() => !calme());
   const [pause, setPause] = useState(false);
   const [moment, setMoment] = useState(DEBUT);
   const enMarche = anime && active && !pause;
-  const { mots, trait } = enMarche ? moment.temps[moment.rang] : REPOS;
+  const {
+    mots, trait, curseur, attend,
+  } = enMarche ? moment.temps[moment.rang] : REPOS;
 
   useEffect(() => {
     if (!enMarche) { setMoment(DEBUT); return undefined; }
@@ -35,8 +37,15 @@ export default function Signature({ active }) {
       <p className={styles.signature} aria-hidden="true">
         {[0, 2].map((debut) => (
           <span key={debut}>
-            <b>{mots[debut]}</b>
-            <b data-trait={(trait && debut === 2) || undefined}>{mots[debut + 1]}</b>
+            {[debut, debut + 1].map((place) => (
+              <b
+                key={place}
+                data-trait={(trait && place === 3) || undefined}
+                data-curseur={curseur === place ? (attend && 'attend') || 'frappe' : undefined}
+              >
+                {mots[place]}
+              </b>
+            ))}
           </span>
         ))}
       </p>
