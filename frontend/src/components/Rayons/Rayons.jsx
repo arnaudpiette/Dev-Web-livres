@@ -19,6 +19,7 @@ function Rayon({
   const [bouts, setBouts] = useState({ debut: true, fin: true });
 
   const mesurer = useCallback(() => {
+    if (!piste.current) return; // la fenêtre change de taille pendant que la page s'en va
     const { scrollLeft, scrollWidth, clientWidth } = piste.current;
     const suivant = { debut: scrollLeft < 8, fin: scrollLeft + clientWidth > scrollWidth - 8 };
     setBouts((avant) => (avant.debut === suivant.debut && avant.fin === suivant.fin ? avant : suivant));
