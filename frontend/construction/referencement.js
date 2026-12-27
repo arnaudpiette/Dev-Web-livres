@@ -1,9 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-// eslint-disable-next-line import/extensions
 import {
   ACCUEIL, NOM, descriptionLivre, titreLivre,
-} from '../src/lib/seo.js';
+} from '../src/lib/seo';
 
 const echapper = (texte) => String(texte)
   .replace(/&/g, '&amp;')
