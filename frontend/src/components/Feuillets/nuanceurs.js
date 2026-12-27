@@ -73,6 +73,10 @@ uniform bool sol;
 uniform bool imprimee;
 uniform sampler2D carte;
 uniform highp sampler2DShadow voile; // la même, lue avec comparaison adoucie
+uniform mat4 fenetre;
+uniform vec3 rayon;     // vers la fenêtre, à droite
+uniform float derive;
+uniform highp sampler2DShadow store; // ce que les feuilles cachent à la fenêtre
 uniform sampler2D encre;
 uniform sampler2D pageRecto;
 uniform sampler2D pageVerso;
@@ -112,6 +116,25 @@ float eclaire(vec3 p) {
   // Une feuille haut levée laisse passer la lumière de la pièce.
   return mix(clair / 12., 1., .72 * smoothstep(30., 420., distance));
 }
+float bande(float x, float debut, float fin, float flou) {
+  return smoothstep(debut - flou, debut + flou, x) * (1. - smoothstep(fin - flou, fin + flou, x));
+}
+// Le soleil par la fenêtre de droite : des carreaux de lumière, qui glissent sur le papier quand il se courbe.
+float carreaux(vec3 p) {
+  vec2 q = (p.xy - p.z * rayon.xy / rayon.z) / max(etendue.x, etendue.y);
+  q = vec2(q.x * .94 - q.y * .34, q.x * .34 + q.y * .94) + vec2(-derive, derive * .35);
+  float flou = mix(.016, .007, clamp(p.x / etendue.x, 0., 1.)); // plus net près de la fenêtre
+  float x = fract(q.x / .56 + .3) * .56, y = fract(q.y / .4 + .02) * .4;
+  float vitre = bande(x, .03, .235, flou) + bande(x, .255, .46, flou);
+  return vitre * (bande(y, .03, .125, flou) + bande(y, .143, .238, flou));
+}
+float visible(vec3 p) {
+  vec3 q = (fenetre * vec4(p, 1.)).xyz;
+  if (any(lessThan(q, vec3(0.))) || any(greaterThan(q, vec3(1.)))) return 1.;
+  float tourne = hasard(gl_FragCoord.xy) * 6.2831853, clair = 0.;
+  for (int i = 0; i < 4; i++) clair += texture(store, vec3(q.xy + disque(i, 4., tourne) * .004, q.z - .004));
+  return clair / 4.;
+}
 void main() {
   bool recto = gl_FrontFacing;
   vec3 n = normalize(normale) * (recto || sol ? 1. : -1.);
@@ -121,6 +144,11 @@ void main() {
   vec3 ambiante = vec3(.835, .83, .81);
   vec3 c = ambiante * mix(.9, 1., n.z * n.z)
     + (1. - ambiante) * (clamp(face, 0., 1.3) * jour + .78 * max(-face, 0.)); // le papier est un peu translucide
+  // La pièce est dans la pénombre, sauf là où le soleil entre.
+  float incidence = dot(n, rayon) / rayon.z;
+  float soleilDirect = carreaux(point) * (clamp(incidence, 0., 1.35) + .5 * clamp(-incidence, 0., 1.));
+  if (soleilDirect > .01) soleilDirect *= visible(point + n * 6. * unite);
+  c = c * vec3(.845, .84, .835) + soleilDirect * vec3(.26, .225, .15);
   // Une lampe en haut à gauche, et le grain du papier.
   c *= 1. - .11 * smoothstep(.1, 1.5, distance(point.xy / max(etendue.x, etendue.y), vec2(.2, .05)));
   c *= 1. + .022 * grain(point.xy / unite * .9) + .012 * grain(point.xy / unite * vec2(.2, .3));
@@ -128,7 +156,7 @@ void main() {
     float bord = (1. - repere.x) * feuille.z;
     c *= 1. - .2 * (1. - smoothstep(0., 2.2 * unite, bord));
   }
-  c = mix(vec3(1.), min(c, 1.), vie);
+  c = mix(vec3(1.), min(c, sol ? 1. : 1.05), vie);
   if (sol) {
     // Posée par-dessus le vrai site : seule l'ombre est peinte.
     float bas = min(c.r, min(c.g, c.b));

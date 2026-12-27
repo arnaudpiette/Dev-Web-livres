@@ -9,8 +9,10 @@ const CARTE = 1024;
 const TEINTE = [1, 2, 0].map((v) => v / 255); // --encre
 const PATE = [243, 241, 235].map((v) => v / 255); // --fond : à plat, la feuille se confond avec le site
 const VOILE = 2; // la carte d'ombre, lue une seconde fois
-const PAGES = 3; // première unité de texture des pages imprimées
-const SOLEIL = [-0.3, -0.34, 0.89];
+const STORE = 3; // la carte d'ombre du soleil
+const PAGES = 4; // première unité de texture des pages imprimées
+const LAMPE = [-0.3, -0.34, 0.89];
+const FENETRE = [0.72, -0.3, 0.62]; // le soleil, bas, à droite
 
 function programme(gl, sommets, fragments) {
   const p = gl.createProgram();
@@ -54,9 +56,9 @@ function creerGrille(gl) {
 }
 
 /** Projection sans perspective, vue depuis la lampe, qui contient toutes les positions possibles du papier. */
-function depuisLampe(L, H) {
-  const n = Math.hypot(...SOLEIL);
-  const z = SOLEIL.map((v) => v / n);
+function depuisLampe(source, L, H) {
+  const n = Math.hypot(...source);
+  const z = source.map((v) => v / n);
   const r = Math.hypot(z[2], z[0]);
   const x = [z[2] / r, 0, -z[0] / r];
   const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
@@ -93,7 +95,8 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
   const papier = programme(gl, SOMMETS, PAPIER);
   const ombre = programme(gl, SOMMETS, VIDE);
   const nombre = creerGrille(gl);
-  const lampe = depuisLampe(W, H);
+  const lampe = depuisLampe(LAMPE, W, H);
+  const fenetre = depuisLampe(FENETRE, W, H);
   const recul = 2.1 * Math.max(W, H * 0.8);
   // La reliure est juste hors de l'écran, à gauche ; les autres bords dépassent aussi.
   const feuille = [-0.1 * W, -0.3 * H, 1.24 * W, 1.6 * H];
@@ -119,8 +122,19 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     if (nettete) gl.texParameterf(gl.TEXTURE_2D, nettete.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   });
-  const carte = texture(0, gl.NEAREST);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, CARTE, CARTE, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  // Ce que voit chaque source de lumière : une carte de profondeur, et le cadre où la dessiner.
+  const cadrer = (unite) => {
+    const carte = texture(unite, gl.NEAREST);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, CARTE, CARTE, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    const cadre = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, cadre);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, carte, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    return { carte, cadre };
+  };
+  const { carte, cadre } = cadrer(0);
+  const cadreFenetre = cadrer(STORE).cadre;
   gl.activeTexture(gl.TEXTURE0 + VOILE);
   gl.bindTexture(gl.TEXTURE_2D, carte);
   const compare = gl.createSampler();
@@ -130,11 +144,7 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
   ].forEach(([reglage, valeur]) => gl.samplerParameteri(compare, reglage, valeur));
   gl.bindSampler(VOILE, compare);
-  const cadre = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, cadre);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, carte, 0);
-  gl.drawBuffers([gl.NONE]);
-  gl.readBuffer(gl.NONE);
+  gl.bindSampler(STORE, compare);
 
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
@@ -188,12 +198,14 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
       const vue = ecran.multiply(placer(t)).translate(-W / 2, -H / 2).toFloat32Array();
 
       gl.useProgram(ombre.p);
-      gl.uniformMatrix4fv(ombre.lieux.lumiere, false, lampe.matrice);
       gl.uniform1i(ombre.lieux.ombres, 1);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, cadre);
       gl.viewport(0, 0, CARTE, CARTE);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      poserFeuilles(ombre, t);
+      [[cadre, lampe], [cadreFenetre, fenetre]].forEach(([destination, source]) => {
+        gl.uniformMatrix4fv(ombre.lieux.lumiere, false, source.matrice);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, destination);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        poserFeuilles(ombre, t);
+      });
 
       const { p, lieux } = papier;
       gl.useProgram(p);
@@ -208,6 +220,10 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
       gl.uniform3fv(lieux.echelle, lampe.echelle);
       gl.uniform2f(lieux.etendue, W, H);
       gl.uniform1f(lieux.vie, camera(t).lumiere);
+      gl.uniformMatrix4fv(lieux.fenetre, false, fenetre.matrice);
+      gl.uniform3fv(lieux.rayon, fenetre.soleil);
+      gl.uniform1f(lieux.derive, 0.03 * t);
+      gl.uniform1i(lieux.store, STORE);
       gl.uniform1i(lieux.carte, 0);
       gl.uniform1i(lieux.voile, VOILE);
       gl.uniform1i(lieux.encre, 1);
