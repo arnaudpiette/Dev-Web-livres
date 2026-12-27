@@ -5,6 +5,7 @@ Le site va sur Vercel, l'API sur Render, la base sur MongoDB Atlas et les couver
 En ligne depuis le 26 décembre 2026 :
 
 - site : https://mon-vieux-grimoire-carnet.vercel.app
+- le même site sur GitHub Pages : https://arnaudpiette.github.io/Dev-Web-livres/
 - API : https://mon-vieux-grimoire-api-lcr8.onrender.com
 
 Les clés se collent seulement dans `backend/.env` et dans les tableaux de bord, jamais dans le code, un message ou une capture.
@@ -100,3 +101,17 @@ Atlas met aussi une base gratuite en pause après 30 jours sans connexion. Elle 
 ## Revenir en arrière
 
 Render et Vercel gardent les versions précédentes et permettent d'y revenir (**Rollback** et **Instant Rollback**). Le code d'origine reste sous le tag `v1-openclassrooms`.
+
+## Le site sur GitHub Pages
+
+GitHub publie la branche `gh-pages`, qui ne contient que le site construit. Pour la mettre à jour :
+
+```bash
+cd frontend
+VITE_API_URL=https://mon-vieux-grimoire-api-lcr8.onrender.com VITE_SITE_URL=https://arnaudpiette.github.io/Dev-Web-livres npm run build -- --outDir /tmp/grimoire-pages --emptyOutDir
+cd /tmp/grimoire-pages && git init -q -b gh-pages && git add -A && git commit -q -m "Publish site"
+git push -f https://github.com/arnaudpiette/Dev-Web-livres.git gh-pages
+```
+
+- `CORS_ORIGINS`, dans Render, doit contenir aussi `https://arnaudpiette.github.io` (sans le nom du dépôt), séparé de l'autre adresse par une virgule.
+- GitHub répond 404 aux liens directs, comme `/livre/…`, mais affiche quand même la bonne page grâce à `404.html`.

@@ -24,7 +24,7 @@ function AvecCompte() {
 export default function App() {
   return (
     <SessionProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <ScrollToTop />
         <Header />
         <Routes>
