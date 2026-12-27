@@ -56,7 +56,7 @@ export const enregistrerNote = (id, note, options) => (note
   ? envoyerJson(`${API_ROUTES.BOOKS}/${id}/rating`, 'PUT', { rating: note }, options)
   : appeler(`${API_ROUTES.BOOKS}/${id}/rating`, { method: 'DELETE', ...options }));
 
-export const chercherOuvrages = (q, signal) => appeler(`${API_ROUTES.BOOKS}/suggestions?${new URLSearchParams({ q })}`, { signal });
+export const trierOuvrages = (fiches, signal) => envoyerJson(`${API_ROUTES.BOOKS}/suggestions`, 'POST', { fiches }, { signal });
 
 /** Crée un livre, ou modifie celui dont on donne l'identifiant. */
 export function enregistrerLivre({ image, ...livre }, id) {
