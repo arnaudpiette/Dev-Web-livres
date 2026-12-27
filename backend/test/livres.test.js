@@ -163,6 +163,14 @@ describe('Open Library', () => {
     ]);
   });
 
+  it('transmet les références de la BnF, seulement si elles sont bien formées', async () => {
+    const { body } = await trier([{
+      title: 'Violette', author_name: ['Paul Martin'], notices: [{ ark: 'cb457197460', isbn: '9782377312245' }, { ark: '../x', isbn: 'a' }, null],
+    }, { title: 'Autre', author_name: ['B'], notices: 'x' }]).expect(200);
+    assert.deepEqual(body[0].notices, [{ ark: 'cb457197460', isbn: '9782377312245' }]);
+    assert.equal('notices' in body[1], false);
+  });
+
   it('ignore les fiches abîmées et refuse une demande sans liste', async () => {
     const { body } = await trier([
       null, 'texte', [], { title: 'Sans auteur', editions: { docs: [{ language: 5 }] } }, { title: { $ne: 1 }, author_name: ['A'] }, { title: 'x'.repeat(201), author_name: ['A'] },

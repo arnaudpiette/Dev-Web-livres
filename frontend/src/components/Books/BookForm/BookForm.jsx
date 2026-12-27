@@ -7,6 +7,7 @@ import Champ from '../../Champ';
 import Livre from '../../Livre/Livre';
 import { enregistrerLivre, lireGenres } from '../../../lib/api';
 import { garderBrouillon, oublierBrouillon } from '../../../lib/brouillon';
+import { chercherCouverture, useCouverture } from '../../../lib/couvertures';
 import { useSession } from '../../../lib/SessionContext';
 import styles from './BookForm.module.css';
 
@@ -36,6 +37,8 @@ export default function BookForm({ book = undefined, depart = {}, onTitre = unde
   const [genres, setGenres] = useState([]);
   const [erreur, setErreur] = useState(null);
   const initial = book ?? depart;
+  const couverture = useCouverture(book ? null : depart);
+  const imageUrl = initial.imageUrl ?? couverture?.imageUrl;
   const {
     register, handleSubmit, watch, setValue, getValues, formState: { errors, isSubmitting },
   } = useForm({
@@ -63,6 +66,10 @@ export default function BookForm({ book = undefined, depart = {}, onTitre = unde
   const envoyer = async ({ file, ...livre }) => {
     setErreur(null);
     const envoi = { ...livre, year: Number(livre.year), image: file?.[0] };
+    if (!envoi.image && !imageUrl && !book && depart.notices) {
+      // Envoyé avant que la couverture soit arrivée : on l'attend.
+      envoi.image = (await chercherCouverture(depart.notices, new AbortController().signal))?.image;
+    } else if (!envoi.image) envoi.image = couverture?.image;
     if (!envoi.image && depart.coverId) envoi.coverId = depart.coverId;
     try {
       const { id } = await enregistrerLivre(envoi, book?.id);
@@ -81,7 +88,7 @@ export default function BookForm({ book = undefined, depart = {}, onTitre = unde
   return (
     <div className={styles.cadre}>
       <div className={styles.apercu}>
-        <Livre book={{ title: title || 'Titre', author: author || 'Auteur', imageUrl: apercu ?? initial.imageUrl }} />
+        <Livre book={{ title: title || 'Titre', author: author || 'Auteur', imageUrl: apercu ?? imageUrl }} />
       </div>
       <form className="formulaire" onSubmit={handleSubmit(envoyer)} noValidate>
         <Champ libelle="Titre" maxLength={200} autoComplete="off" erreur={errors.title} {...register('title', REQUIS)} />
@@ -92,7 +99,7 @@ export default function BookForm({ book = undefined, depart = {}, onTitre = unde
           {genres.map((g) => <option key={g}>{g}</option>)}
         </Champ>
         <Champ
-          libelle={initial.imageUrl ? 'Changer la couverture (facultatif)' : 'Couverture (facultatif)'}
+          libelle={imageUrl ? 'Changer la couverture (facultatif)' : 'Couverture (facultatif)'}
           type="file"
           accept={FORMATS.join(',')}
           erreur={errors.file}
@@ -126,5 +133,6 @@ const valeurs = PropTypes.shape({
   genre: PropTypes.string,
   imageUrl: PropTypes.string,
   coverId: PropTypes.number,
+  notices: PropTypes.arrayOf(PropTypes.shape({ ark: PropTypes.string, isbn: PropTypes.string })),
 });
 BookForm.propTypes = { book: valeurs, depart: valeurs, onTitre: PropTypes.func };

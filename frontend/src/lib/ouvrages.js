@@ -4,14 +4,23 @@ import { ErreurApi, trierOuvrages } from './api';
 
 const DELAI = 6000;
 const ASSEZ = 3; // en dessous, la BnF complète Open Library
+const ATTENTE_BNF = 500;
 const CHAMPS = 'title,author_name,first_publish_year,cover_i,subject,editions,editions.title,editions.cover_i,editions.language';
+const NOTICES_MAX = 3;
 const DC = 'http://purl.org/dc/elements/1.1/';
 // Seuls les sujets utiles au filtre des images pour adultes sont transmis à l'API.
 const SUJETS = /[eé]roti|nude|pornograph/i;
 
-const mots = (texte) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const mots = (texte) => texte.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
   .split(/[^\p{L}\p{N}]+/u)
   .filter(Boolean);
+
+/** Vrai si chaque mot cherché commence un mot du titre, ou du titre de l'édition française. */
+function titreCorrespond(fiche, cherches) {
+  const titres = [fiche.title, fiche.editions?.docs?.[0]?.title].filter(Boolean).map(mots);
+  return titres.some((titre) => cherches.every((m) => titre.some((t) => t.startsWith(m))));
+}
 
 /** Comme fetch, mais abandonne aussi après le délai. */
 async function lire(url, signal, extraire) {
@@ -50,10 +59,34 @@ function lireAuteur(texte) {
 function lireNotice(notice) {
   const champs = (nom) => [...notice.getElementsByTagNameNS(DC, nom)].map((n) => n.textContent.trim());
   const auteur = champs('creator').find((c) => /(Auteur|Autrice) du texte/.test(c));
-  const title = (champs('title')[0] ?? '').split(' / ')[0].replace(/\s*[([].*$/, '').replace(/\s+:\s+/g, ' : ').trim();
+  const title = (champs('title')[0] ?? '').split(' / ')[0].replace(/\s*[([].*$/, '').replace(/\s+:\s+et /g, ' et ')
+    .replace(/\s+:\s+/g, '\u00a0: ')
+    .trim();
   if (!auteur || !title || !champs('type').includes('texte imprimé')) return null;
   const annee = Number(champs('date')[0]?.match(/\d{4}/)?.[0]);
-  return { title, author_name: [lireAuteur(auteur)], first_publish_year: annee || null };
+  const identifiants = champs('identifier').join(' ');
+  const ark = identifiants.match(/ark:\/12148\/(cb\w+)/)?.[1];
+  const isbn = identifiants.match(/ISBN ([\dX-]+)/)?.[1].replaceAll('-', '');
+  return {
+    title,
+    author_name: [lireAuteur(auteur)],
+    first_publish_year: annee || null,
+    notices: ark || isbn ? [{ ark, isbn }] : [],
+  };
+}
+
+/** Réunit les éditions d'un même livre : la plus ancienne année, et plusieurs chances de trouver une couverture. */
+function reunir(fiches) {
+  const livres = new Map();
+  fiches.forEach((fiche) => {
+    const cle = [fiche.title, fiche.author_name[0]].map((t) => mots(t).join(' ')).join('|');
+    const connu = livres.get(cle);
+    if (!connu) { livres.set(cle, fiche); return; }
+    const annees = [connu.first_publish_year, fiche.first_publish_year].filter(Boolean);
+    connu.first_publish_year = annees.length ? Math.min(...annees) : null;
+    connu.notices = [...connu.notices, ...fiche.notices].slice(0, NOTICES_MAX);
+  });
+  return [...livres.values()];
 }
 
 function chercherBnf(q, signal) {
@@ -72,9 +105,11 @@ function chercherBnf(q, signal) {
     // La BnF cherche aussi dans les titres secondaires : seuls les titres qui correspondent sont gardés.
     const debut = cherches.join(' ');
     const rang = ({ title }) => (mots(title).join(' ').startsWith(debut) ? 0 : 1);
-    return [...xml.getElementsByTagNameNS('*', 'recordData')].map(lireNotice)
-      .filter((f) => f && cherches.every((m) => mots(f.title).some((t) => t.startsWith(m))))
-      .sort((a, b) => rang(a) - rang(b) || a.title.length - b.title.length);
+    // Sans ISBN, une notice décrit souvent une série entière, qui n'a pas de couverture.
+    const sansIsbn = ({ notices }) => (notices[0]?.isbn ? 0 : 1);
+    return reunir([...xml.getElementsByTagNameNS('*', 'recordData')].map(lireNotice)
+      .filter((f) => f && titreCorrespond(f, cherches))
+      .sort((a, b) => rang(a) - rang(b) || sansIsbn(a) - sansIsbn(b) || a.title.length - b.title.length));
   });
 }
 
@@ -88,12 +123,35 @@ async function essayer(chercher, q, signal) {
   }
 }
 
+const pause = (duree, signal) => new Promise((suite, refus) => {
+  const minuterie = setTimeout(suite, duree);
+  signal?.addEventListener('abort', () => { clearTimeout(minuterie); refus(signal.reason); }, { once: true });
+});
+
+const dejaCherches = new Map();
+
 export default async function chercherOuvrages(q, signal) {
-  const premieres = await essayer(chercherOpenLibrary, q, signal);
-  const complement = (premieres?.length ?? 0) < ASSEZ ? await essayer(chercherBnf, q, signal) : [];
-  if (!premieres && !complement) {
-    throw new ErreurApi('Les catalogues de livres ne répondent pas. Vous pouvez saisir le livre vous-même.');
+  const cherches = mots(q);
+  const cle = cherches.join(' ');
+  if (dejaCherches.has(cle)) return trierOuvrages(dejaCherches.get(cle), signal);
+
+  const openLibrary = await essayer(chercherOpenLibrary, q, signal);
+  // Open Library cherche partout, même dans les noms d'auteurs : les bons titres passent devant.
+  const bons = (openLibrary ?? []).filter((f) => titreCorrespond(f, cherches));
+  const autres = (openLibrary ?? []).filter((f) => !bons.includes(f));
+  let bnf = [];
+  if (bons.length < ASSEZ) {
+    // La BnF bloque les demandes trop rapprochées : on attend que la frappe s'arrête vraiment.
+    await pause(ATTENTE_BNF, signal);
+    bnf = await essayer(chercherBnf, q, signal);
   }
-  const fiches = [...premieres ?? [], ...complement ?? []];
-  return fiches.length ? trierOuvrages(fiches, signal) : [];
+  const fiches = [...bons, ...bnf ?? [], ...autres];
+  if (fiches.length) {
+    if (openLibrary && bnf) dejaCherches.set(cle, fiches);
+    return trierOuvrages(fiches, signal);
+  }
+  if (!openLibrary || !bnf) {
+    throw new ErreurApi(`${bnf ? 'Open Library' : 'Le catalogue de la BnF'} ne répond pas pour le moment. Réessayez plus tard, ou saisissez le livre vous-même.`);
+  }
+  return [];
 }

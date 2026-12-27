@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import Livre from '../Livre/Livre';
+import Livre, { livrePropType } from '../Livre/Livre';
 import chercherOuvrages from '../../lib/ouvrages';
+import { useCouverture } from '../../lib/couvertures';
 import { useSession } from '../../lib/SessionContext';
 import styles from './ChercherOuvrage.module.css';
 
 const VIDE = { statut: 'repos', ouvrages: [], message: '' };
+
+function LivreTrouve({ ouvrage }) {
+  const couverture = useCouverture(ouvrage);
+  return <Livre book={{ ...ouvrage, imageUrl: ouvrage.imageUrl ?? couverture?.imageUrl }} />;
+}
+LivreTrouve.propTypes = { ouvrage: livrePropType.isRequired };
 
 /** Cherche un titre dans Open Library, puis à la BnF. La saisie à la main reste toujours proposée. */
 export default function ChercherOuvrage({ onChoix, onManuel, onSaisie }) {
@@ -50,7 +57,7 @@ export default function ChercherOuvrage({ onChoix, onManuel, onSaisie }) {
           {ouvrages.map((ouvrage) => {
             const contenu = (
               <>
-                <span><Livre book={ouvrage} /></span>
+                <span><LivreTrouve ouvrage={ouvrage} /></span>
                 <span>
                   <b>{ouvrage.title}</b>
                   <span>{[ouvrage.author, ouvrage.year].filter(Boolean).join(', ')}</span>
