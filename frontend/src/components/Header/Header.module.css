@@ -1,6 +1,22 @@
-.entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 60px; padding: 6px var(--marge); }
-.marque { padding: 10px 0; }
-.marque img { width: auto; height: clamp(40px, 4vw, 54px); }
+/* Reste en haut de l'écran. Transparent sur la page au repos, il se pose sur le papier dès qu'elle défile. */
+.entete { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; height: 60px; padding: 0 var(--marge); }
+.entete::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .25s ease;
+  background: rgb(243 241 235 / .88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--filet);
+}
+.entete[data-defile]::before { opacity: 1; }
+
+.marque { flex: none; padding: 4px 0; transition: opacity .25s ease, transform .35s cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+.marque[data-cache] { visibility: hidden; opacity: 0; transform: translateX(-14px); transition-delay: 0s, 0s, .25s; }
+.marque img { width: auto; height: 44px; }
 .entete nav { display: flex; gap: 0 22px; margin-left: auto; }
 .entete nav a, .entete nav button { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-size: .9375rem; text-decoration: none; white-space: nowrap; }
 .entete nav a:hover, .entete nav button:hover, .entete nav a[aria-current] { background: var(--surligne); }
+
+/* Sur téléphone, seuls les trois livres du logo tiennent à côté du menu. */
+@media (max-width: 559px) {
+  .marque img { width: 34px; height: 36px; object-fit: cover; object-position: 0 50%; }
+  .entete { gap: 12px; }
+  .entete nav { gap: 0 clamp(8px, 4vw, 18px); }
+  .entete nav a, .entete nav button { font-size: .875rem; }
+}
