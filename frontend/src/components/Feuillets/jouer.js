@@ -28,9 +28,10 @@ function imprimer(largeur, hauteur, morceaux) {
 /**
  * La page blanche du site se soulève, d'autres suivent, et la dernière est le site lui-même.
  * `imprimes` : visibles sur la première feuille. `site` : ce qui apparaît sur la dernière page.
+ * `rythme` : temps habituel entre deux images sur cet écran, en millisecondes.
  * Rend une fonction qui arrête tout.
  */
-export default function jouer({ imprimes, site }) {
+export default function jouer({ imprimes, site, rythme }) {
   const racine = document.documentElement;
   const largeur = racine.clientWidth;
   const hauteur = window.innerHeight;
@@ -78,7 +79,7 @@ export default function jouer({ imprimes, site }) {
     if (t >= DUREE) { arreter(); return; }
     // Appareil trop lent : des feuilles un peu moins fines plutôt qu'un mouvement haché.
     // Les premières images, ralenties par la préparation, ne comptent pas ; le texte doit rester lisible.
-    lentes += t > 0.25 && ecart > 26 && ecart < 400 ? 1 : 0;
+    lentes += t > 0.25 && ecart > 1.6 * rythme && ecart < 400 ? 1 : 0;
     if (lentes >= 5 && finesse > 1) {
       lentes = 0;
       finesse = Math.max(1, finesse * 0.75);
