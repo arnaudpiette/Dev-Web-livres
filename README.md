@@ -52,7 +52,7 @@ Pour construire le site, `VITE_API_URL` et `VITE_SITE_URL` sont nécessaires (vo
 
 ## Mettre en ligne
 
-Le site est en ligne : https://mon-vieux-grimoire-carnet.vercel.app. Il est hébergé sur Vercel et l'API sur Render. La marche à suivre est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md).
+Le site est en ligne : https://arnaudpiette.github.io/Dev-Web-livres/ (GitHub Pages) et https://mon-vieux-grimoire-carnet.vercel.app (Vercel). L'API est sur Render. La marche à suivre est dans [docs/MISE-EN-LIGNE.md](docs/MISE-EN-LIGNE.md).
 
 ## Vérifier
 
@@ -80,4 +80,4 @@ Quelques choix :
 
 ## Crédits
 
-Informations et couvertures : [Open Library](https://openlibrary.org). Les couvertures appartiennent à leurs éditeurs. Typographies : Libre Baskerville et DM Sans.
+Informations et couvertures : [Open Library](https://openlibrary.org). Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.

@@ -3,7 +3,7 @@ import { composerEclat } from './composerEclat';
 import styles from './Eclat.module.css';
 import fontes from './fontes.module.css';
 
-/** Lettres bleues, et quelques orange, qui jaillissent de derrière le livre au survol. Purement décoratif. */
+/** Lettres noires, et quelques-unes citron, qui jaillissent de derrière le livre au survol. Purement décoratif. */
 export default function Eclat({ book }) {
   return (
     <span className={styles.eclat} data-eclat>

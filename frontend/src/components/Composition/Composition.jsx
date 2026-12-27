@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { FONTES } from '../Livre/composerEclat';
 import fontes from '../Livre/fontes.module.css';
 import {
-  CORPS, composer, estOrange, raccourcir,
+  CORPS, composer, estVive, raccourcir,
 } from './composer';
 import styles from './Composition.module.css';
 
@@ -16,7 +16,7 @@ function creerMesure() {
   const ctx = document.createElement('canvas').getContext('2d');
   const connues = {};
   const reglages = {};
-  const police = (fonte) => { ctx.font = `100px "Lettre ${fonte}", "Libre Baskerville", serif`; };
+  const police = (fonte) => { ctx.font = `100px "Lettre ${fonte}", "Young Serif", serif`; };
   FONTES.forEach((fonte) => {
     police(fonte);
     const H = ctx.measureText('H');
@@ -104,7 +104,7 @@ export default function Composition({ texte }) {
           <span
             key={cle}
             data-i={cle}
-            className={`${styles.lettre} ${fontes[fonte]} ${estOrange(cle, tirages) ? styles.orange : ''}`}
+            className={`${styles.lettre} ${fontes[fonte]} ${estVive(cle, tirages) ? styles.vive : ''}`}
             style={{
               fontSize: `${CORPS * corps}px`,
               '--pose': `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${echelle.toFixed(4)})`,
