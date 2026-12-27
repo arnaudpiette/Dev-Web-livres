@@ -46,6 +46,12 @@ h1, h2, h3 { font-family: var(--titre); font-weight: 400; text-wrap: balance; }
 h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.2; letter-spacing: -.01em; }
 :focus-visible { outline: 2px solid var(--encre); outline-offset: 4px; border-radius: 2px; }
 
+/* Titre de rubrique, passé au surligneur citron */
+.rubrique {
+  padding: 0 .16em; margin-left: -.16em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(var(--citron) 0 0) 0 82% / 100% .56em no-repeat;
+}
+
 #root { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
 #root > main { flex: 1; outline: none; }
 

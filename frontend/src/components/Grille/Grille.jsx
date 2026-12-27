@@ -9,9 +9,12 @@ import styles from './Grille.module.css';
 const SURVOL = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 const survolPossible = () => window.matchMedia?.(SURVOL).matches ?? false;
 
-/** Livres posés sur la surface. Chaque lien ouvre le livre par-dessus la page courante. */
+/**
+ * Livres posés sur la surface. `prioritaires` : combien sont visibles dès l'arrivée sur la page.
+ * Chaque lien ouvre le livre par-dessus la page courante.
+ */
 export default function Grille({
-  books, occupee = false, racine = '/livre', legende = undefined,
+  books, occupee = false, racine = '/livre', legende = undefined, prioritaires = 0,
 }) {
   const { search } = useLocation();
   // Les lettres d'un livre ne sont créées qu'à son premier survol.
@@ -42,7 +45,7 @@ export default function Grille({
             onPointerEnter={() => eveiller(book.id)}
             onFocus={() => eveiller(book.id)}
           >
-            <Livre book={book} prioritaire={i < 4} eclat={eveilles.has(book.id)} />
+            <Livre book={book} prioritaire={i < prioritaires} eclat={eveilles.has(book.id)} />
             <span className={styles.legende} data-legende>
               <b>{book.title}</b>
               <span>{book.author}</span>
@@ -68,4 +71,5 @@ Grille.propTypes = {
   occupee: PropTypes.bool,
   racine: PropTypes.string,
   legende: PropTypes.func,
+  prioritaires: PropTypes.number,
 };

@@ -38,7 +38,7 @@ Dans `backend/.env`, ajoutez `DATABASE_URI` et `CLOUDINARY_URL`, puis :
 cd backend && npm run demo
 ```
 
-La réponse attendue : 28 livres ajoutés et un compte démo prêt, avec 13 lectures. Si des couvertures n'ont pas pu être copiées, relancez la commande plus tard.
+La réponse attendue : 84 livres ajoutés et un compte démo prêt, avec 13 lectures. Si des couvertures n'ont pas pu être copiées, relancez la commande plus tard.
 
 ## 4. L'API, sur Render
 

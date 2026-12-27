@@ -7,10 +7,13 @@ module.exports = [
   'Fantastique',
   'Horreur',
   'Policier',
+  'Thriller',
   'Récit',
   'Essai',
   'Poésie',
   'Théâtre',
   'Bande dessinée',
+  'Manga',
   'Jeunesse',
+  'Ado',
 ];

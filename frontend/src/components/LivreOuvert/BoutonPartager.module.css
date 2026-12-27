@@ -1,0 +1,8 @@
+.partager {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 128px; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--encre); border-radius: var(--rond); background: var(--blanc);
+  font-size: .9375rem; white-space: nowrap; transition: background-color .15s ease;
+}
+@media (hover: hover) { .partager:hover { background: var(--citron); } }
+.partager svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lien { width: 100%; min-height: 44px; padding: 0 16px; border: 1px solid var(--encre); border-radius: var(--rond); background: var(--blanc); font-size: .875rem; }

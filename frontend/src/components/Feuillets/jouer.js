@@ -1,6 +1,9 @@
 import creerFeuillets from './feuillets';
 import { DUREE, LUEUR } from './scenario';
 
+const finesseDepart = () => Math.min(window.devicePixelRatio || 1, 1.5); // assez net pour des pages en mouvement
+const mesurerEcran = () => [document.documentElement.clientWidth, window.innerHeight];
+
 /** Recopie le texte du site, au même endroit, pour l'imprimer sur la première feuille. */
 function imprimer(largeur, hauteur, morceaux) {
   const finesse = Math.min(window.devicePixelRatio || 1, 2);
@@ -27,17 +30,14 @@ function imprimer(largeur, hauteur, morceaux) {
 
 /**
  * La page blanche du site se soulève, d'autres suivent, et la dernière est le site lui-même.
- * `imprimes` : visibles sur la première feuille. `site` : ce qui apparaît sur la dernière page.
+ * `site` : ce qui apparaît sur la dernière page.
  * `rythme` : temps habituel entre deux images sur cet écran, en millisecondes.
  * Rend une fonction qui arrête tout.
  */
-export default function jouer({ imprimes, site, rythme }) {
+function jouer({
+  feuillets, largeur, hauteur, site, rythme,
+}) {
   const racine = document.documentElement;
-  const largeur = racine.clientWidth;
-  const hauteur = window.innerHeight;
-  const feuillets = creerFeuillets({ largeur, hauteur, encre: imprimer(largeur, hauteur, imprimes) });
-  if (!feuillets) return () => {};
-
   const { canvas } = feuillets;
   canvas.setAttribute('aria-hidden', 'true');
   canvas.dataset.feuillets = '';
@@ -53,8 +53,7 @@ export default function jouer({ imprimes, site, rythme }) {
   let t = 0;
   let vitesse = 1;
   let lentes = 0;
-  let finesse = Math.min(window.devicePixelRatio || 1, 1.5); // assez net pour des pages en mouvement
-  feuillets.regler(finesse);
+  let finesse = finesseDepart();
   const ecoute = new AbortController();
   const presser = () => { vitesse = 6; }; // un geste, et l'on arrive tout de suite au site
 
@@ -99,4 +98,25 @@ export default function jouer({ imprimes, site, rythme }) {
   document.body.append(canvas);
   image = requestAnimationFrame(avancer);
   return arreter;
+}
+
+/**
+ * Prépare l'ouverture à l'avance, sans rien montrer. `imprimes` : visibles sur la première feuille.
+ * Rend `null` si l'appareil ne sait pas la jouer.
+ */
+export default async function preparer(imprimes) {
+  const [largeur, hauteur] = mesurerEcran();
+  const feuillets = await creerFeuillets({ largeur, hauteur, encre: imprimer(largeur, hauteur, imprimes) });
+  if (!feuillets) return null;
+  feuillets.regler(finesseDepart());
+  feuillets.rendre(0); // la première image est la plus longue
+  await feuillets.prete();
+  return {
+    detruire: feuillets.detruire,
+    /** Faux si la fenêtre a changé de taille entre-temps. */
+    valable: () => mesurerEcran().join() === [largeur, hauteur].join(),
+    jouer: (options) => jouer({
+      feuillets, largeur, hauteur, ...options,
+    }),
+  };
 }

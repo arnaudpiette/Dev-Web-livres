@@ -7,7 +7,7 @@ const TAILLE_PAGE = 24;
 const TAILLE_MAX = 48;
 
 const TRIS = {
-  note: { averageRating: -1, ratingsCount: -1, _id: 1 },
+  note: { averageRating: -1, ratingsCount: -1, _id: -1 },
   recent: { createdAt: -1, _id: -1 },
   titre: { title: 1, _id: 1 },
 };

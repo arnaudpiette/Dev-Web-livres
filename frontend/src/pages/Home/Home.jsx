@@ -76,7 +76,7 @@ export default function Home() {
     <main>
       <Couverture />
       <section id="catalogue" className={styles.catalogue} tabIndex={-1} data-repli aria-labelledby="titre-catalogue">
-        <h2 id="titre-catalogue">Le catalogue</h2>
+        <h2 id="titre-catalogue"><span className="rubrique">Le catalogue</span></h2>
         <Filtres q={q} genre={genre} tri={tri} genres={genres} onChange={changer} />
         <p className="sr-only" role="status">
           {statut === 'pret' && (total > 1 ? `${total} livres` : `${total} livre`)}

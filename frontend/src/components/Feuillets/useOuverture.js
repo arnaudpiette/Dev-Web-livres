@@ -27,17 +27,22 @@ export default function useOuverture(permise) {
     if (!cache) return undefined;
     let actif = true;
     let arreter = null;
-    const montrer = () => { jouee = true; if (actif) setCache(false); };
-    Promise.all([
+    const montrer = () => { if (actif) { jouee = true; setCache(false); } };
+    const pages = () => [...document.querySelectorAll('[data-page]')];
+    const preparation = Promise.all([
       import('./jouer'),
-      ecouterEcran(ATTENTE),
       Promise.race([document.fonts.ready, attendre(1.2)]),
-    ]).then(([{ default: jouer }, rythme]) => {
-      if (!actif) return;
-      if (window.scrollY > 0) { montrer(); return; }
-      const site = [...document.querySelectorAll('[data-page]')];
+    ]).then(([{ default: preparer }]) => (
+      actif ? preparer(pages().filter((e) => e.dataset.page === 'imprimee')) : null
+    ));
+    Promise.all([preparation, ecouterEcran(ATTENTE)]).then(([ouverture, rythme]) => {
+      if (!actif || !ouverture || window.scrollY > 0 || !ouverture.valable()) {
+        ouverture?.detruire();
+        montrer();
+        return;
+      }
       jouee = true;
-      arreter = jouer({ imprimes: site.filter((e) => e.dataset.page === 'imprimee'), site, rythme });
+      arreter = ouverture.jouer({ site: pages(), rythme });
       setCache(false);
     }).catch(montrer);
     return () => { actif = false; arreter?.(); };

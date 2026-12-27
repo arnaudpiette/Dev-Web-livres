@@ -24,6 +24,11 @@ function programme(gl, sommets, fragments) {
   });
   gl.bindAttribLocation(p, 0, 'place');
   gl.linkProgram(p);
+  return p;
+}
+
+/** Retrouve les réglages d'un programme compilé. */
+function verifier(gl, p) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'nuanceur refusé');
   const lieux = {};
   for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i += 1) {
@@ -31,6 +36,28 @@ function programme(gl, sommets, fragments) {
     lieux[name] = gl.getUniformLocation(p, name);
   }
   return { p, lieux };
+}
+
+/** Rend la main au navigateur : la page reste réactive pendant la préparation. */
+const souffler = (ms = 0) => new Promise((suite) => { setTimeout(suite, ms); });
+
+/**
+ * Attend que la carte graphique ait fini son travail. Lui poser une question trop tôt bloquerait la page
+ * jusqu'à la réponse ; on lui demande donc seulement, de temps en temps, si elle est prête.
+ */
+async function patienter(gl, programmes = []) {
+  const compilation = gl.getExtension('KHR_parallel_shader_compile');
+  const repere = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  const prete = () => gl.getSyncParameter(repere, gl.SYNC_STATUS) === gl.SIGNALED
+    && (!compilation || programmes.every((p) => gl.getProgramParameter(p, compilation.COMPLETION_STATUS_KHR)));
+  const limite = performance.now() + 2000;
+  const attendre = async () => {
+    await souffler(8);
+    if (!prete() && performance.now() < limite) await attendre();
+  };
+  await attendre();
+  gl.deleteSync(repere);
 }
 
 function creerGrille(gl) {
@@ -85,15 +112,14 @@ function depuisLampe(source, L, H) {
 /**
  * Des pages de livre qui tournent devant le site. La première est blanche, comme lui.
  * `encre` : ce qui est imprimé sur elle, dessiné à la taille de l'écran.
- * Rend `null` si l'appareil ne sait pas le faire.
+ * Rend `null` si l'appareil ne sait pas le faire. Le travail est découpé pour ne pas bloquer la page.
  */
-export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
+export default async function creerFeuillets({ largeur: W, hauteur: H, encre }) {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
   if (!gl) return null;
 
-  const papier = programme(gl, SOMMETS, PAPIER);
-  const ombre = programme(gl, SOMMETS, VIDE);
+  const programmes = [programme(gl, SOMMETS, PAPIER), programme(gl, SOMMETS, VIDE)];
   const nombre = creerGrille(gl);
   const lampe = depuisLampe(LAMPE, W, H);
   const fenetre = depuisLampe(FENETRE, W, H);
@@ -115,13 +141,17 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, encre);
   const nettete = gl.getExtension('EXT_texture_filter_anisotropic');
-  TEXTES.forEach((texte, i) => {
+  await TEXTES.reduce(async (avant, texte, i) => {
+    await avant;
+    await souffler();
     texture(PAGES + i, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, composer(texte, feuille));
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     if (nettete) gl.texParameterf(gl.TEXTURE_2D, nettete.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-  });
+  }, null);
+  await patienter(gl, programmes);
+  const [papier, ombre] = programmes.map((p) => verifier(gl, p));
   // Ce que voit chaque source de lumière : une carte de profondeur, et le cadre où la dessiner.
   const cadrer = (unite) => {
     const carte = texture(unite, gl.NEAREST);
@@ -190,6 +220,7 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
   return {
     canvas,
     regler,
+    prete: () => patienter(gl),
     rendre(t) {
       const ecran = new DOMMatrix();
       ecran.m11 = 2 / W;

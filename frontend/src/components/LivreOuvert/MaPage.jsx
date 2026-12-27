@@ -23,7 +23,7 @@ export default function MaPage({ maPage }) {
   if (statut === 'illisible') {
     return (
       <section className={styles.page} aria-label="Ma page">
-        <h3>Ma page</h3>
+        <h3><span className="rubrique">Ma page</span></h3>
         <p role="alert">Votre page n’a pas pu être chargée.</p>
         <p><button className={styles.lien} type="button" onClick={relire}>Réessayer</button></p>
       </section>
@@ -34,7 +34,7 @@ export default function MaPage({ maPage }) {
 
   return (
     <section className={styles.page} aria-label="Ma page">
-      <h3 data-entree>Ma page</h3>
+      <h3 data-entree><span className="rubrique">Ma page</span></h3>
       <fieldset data-entree disabled={statut === 'charge'}>
         <legend className="sr-only">État de lecture</legend>
         <div className={styles.etats}>

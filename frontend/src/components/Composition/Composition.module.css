@@ -1,4 +1,4 @@
-.cadre { position: relative; height: clamp(230px, 44vh, 440px); user-select: none; }
+.cadre { position: relative; height: clamp(172px, 33vh, 330px); user-select: none; }
 .lettre { position: absolute; left: 0; top: 0; color: var(--encre); line-height: 1; white-space: pre; transform-origin: 0 0; transform: var(--pose); }
 /* Le citron a besoin d'un contour d'encre pour se lire sur le fond. */
 .vive { color: var(--citron); -webkit-text-stroke: .03em var(--encre); paint-order: stroke fill; }
@@ -11,4 +11,4 @@
     .lettre { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) var(--pose) rotate(var(--r)); }
   }
 }
-@media (max-width: 699px) { .cadre { height: clamp(150px, 23vh, 220px); } }
+@media (max-width: 699px) { .cadre { height: clamp(112px, 17.25vh, 165px); } }

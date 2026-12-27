@@ -9,6 +9,7 @@ import {
 } from './composer';
 import styles from './Composition.module.css';
 
+const LARGEUR = 0.75; // part de la page que le texte peut occuper
 const calme = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Mesure les lettres, et ramène les huit typographies à la même hauteur apparente. */
@@ -54,7 +55,7 @@ export default function Composition({ texte }) {
     Promise.allSettled(FONTES.map((f) => document.fonts.load(`100px "Lettre ${f}"`)))
       .then(() => { if (actif) setMesurer(() => creerMesure()); });
     const observateur = new ResizeObserver(([{ contentRect: r }]) => {
-      setTaille({ largeur: r.width, hauteur: r.height });
+      setTaille({ largeur: r.width * LARGEUR, hauteur: r.height });
     });
     observateur.observe(cadre.current);
     return () => { actif = false; observateur.disconnect(); };
