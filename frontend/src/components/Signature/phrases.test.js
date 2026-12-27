@@ -15,18 +15,32 @@ describe('signature', () => {
     expect(traits[0].mots.at(-1)).toBe('Partagez.');
   });
 
-  it('change un seul mot à chaque coupe, d’un tour à l’autre compris', () => {
+  it('écrit ou efface une seule lettre à la fois, d’un tour à l’autre compris', () => {
     const suite = [...programmer(0), ...programmer(1), ...programmer(2)];
     suite.slice(1).forEach(({ mots, trait }, i) => {
-      const changes = mots.filter((mot, k) => mot !== suite[i].mots[k]).length;
-      expect(changes).toBe(trait ? 0 : 1);
+      const avant = suite[i].mots;
+      const changes = mots.map((mot, k) => [avant[k], mot]).filter(([x, y]) => x !== y);
+      expect(changes).toHaveLength(trait ? 0 : 1);
+      changes.forEach(([x, y]) => {
+        expect(Math.abs(x.length - y.length)).toBe(1);
+        expect(x.startsWith(y) || y.startsWith(x)).toBe(true);
+      });
+    });
+  });
+
+  it('place le curseur sur le mot qui change, et l’enlève au repos', () => {
+    const [seule, surlignee, ...frappe] = programmer(0);
+    expect([seule.curseur, surlignee.curseur]).toEqual([undefined, undefined]);
+    frappe.forEach(({ mots, curseur }, i) => {
+      const avant = i ? frappe[i - 1].mots : SIGNATURE;
+      expect(mots[curseur]).not.toBe(avant[curseur]);
     });
   });
 
   it('finit par montrer tous les mots, chacun à sa place', () => {
     const vus = MOTS.map(() => new Set());
     for (let tour = 0; tour < 8; tour += 1) {
-      programmer(tour).forEach(({ mots }) => mots.forEach((mot, i) => vus[i].add(mot)));
+      programmer(tour).forEach(({ mots }) => mots.filter((mot) => mot.endsWith('.')).forEach((mot) => vus[mots.indexOf(mot)].add(mot)));
     }
     MOTS.forEach((liste, i) => expect([...vus[i]].sort()).toEqual([...liste, SIGNATURE[i]].sort()));
   });
