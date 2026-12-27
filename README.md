@@ -14,6 +14,7 @@ Ce projet est parti du projet 6 du parcours Développeur web d'OpenClassrooms, d
 
 - **Le livre s'ouvre depuis la grille.** La couverture quitte sa place, pivote et laisse voir les pages. L'animation s'inverse à tout moment, et chaque livre a sa propre adresse.
 - **La page s'enregistre seule.** Une note ou un texte commencé sans compte est repris après la connexion. Une session expirée ou une panne de réseau ne fait rien perdre.
+- **Le grimoire se trie** par date de lecture, auteur, année de parution, genre ou étoiles.
 - **Les pages sont privées.** Le serveur ne les donne qu'à leur auteur. Seule la moyenne des notes est publique.
 - **Un livre se partage.** Le bouton « Partager » copie son lien, ou ouvre le partage du téléphone. Notes et textes personnels n'y figurent jamais.
 - **L'ajout est rapide.** On tape un titre, Open Library ou la BnF propose le livre, et un doublon est signalé avant d'être créé.
