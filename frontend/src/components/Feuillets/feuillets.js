@@ -1,9 +1,14 @@
 import { FEUILLES, avancement, camera } from './scenario';
 import { PAPIER, SOMMETS, VIDE } from './nuanceurs';
+import composer from './composer';
+import TEXTES from './textes';
 
 const COLONNES = 72;
 const LIGNES = 64;
-const CARTE = 2048;
+const CARTE = 1024;
+const TEINTE = [0.06, 0.14, 0.95]; // --encre, le bleu du logo
+const VOILE = 2; // la carte d'ombre, lue une seconde fois
+const PAGES = 3; // première unité de texture des pages imprimées
 const SOLEIL = [-0.3, -0.34, 0.89];
 
 function programme(gl, sommets, fragments) {
@@ -75,8 +80,9 @@ function depuisLampe(L, H) {
 }
 
 /**
- * Des feuilles blanches qui tournent devant la page. `encre` : ce qui est imprimé sur la première,
- * dessiné à la taille de l'écran. Rend `null` si l'appareil ne sait pas le faire.
+ * Des pages de livre qui tournent devant le site. La première est blanche, comme lui.
+ * `encre` : ce qui est imprimé sur elle, dessiné à la taille de l'écran.
+ * Rend `null` si l'appareil ne sait pas le faire.
  */
 export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
   const canvas = document.createElement('canvas');
@@ -104,8 +110,25 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
   texture(1, gl.LINEAR);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, encre);
+  const nettete = gl.getExtension('EXT_texture_filter_anisotropic');
+  TEXTES.forEach((texte, i) => {
+    texture(PAGES + i, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, composer(texte, feuille));
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    if (nettete) gl.texParameterf(gl.TEXTURE_2D, nettete.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  });
   const carte = texture(0, gl.NEAREST);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, CARTE, CARTE, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.activeTexture(gl.TEXTURE0 + VOILE);
+  gl.bindTexture(gl.TEXTURE_2D, carte);
+  const compare = gl.createSampler();
+  [
+    [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL],
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ].forEach(([reglage, valeur]) => gl.samplerParameteri(compare, reglage, valeur));
+  gl.bindSampler(VOILE, compare);
   const cadre = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, cadre);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, carte, 0);
@@ -120,7 +143,6 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
     canvas.width = Math.round(W * finesse);
     canvas.height = Math.round(H * finesse);
   };
-  regler(Math.min(window.devicePixelRatio || 1, 2));
 
   /** La même caméra sert aux feuilles et au vrai site, qui est la dernière page. */
   const placer = (t) => {
@@ -138,10 +160,17 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
   const poserFeuilles = ({ lieux }, t) => {
     gl.uniform4fv(lieux.feuille, feuille);
     gl.uniform1i(lieux.sol, 0);
+    const enAttente = FEUILLES.findIndex((f) => avancement(f, t) === 0);
     FEUILLES.forEach((f, i) => {
       const u = avancement(f, t);
+      // Ni les pages déjà sorties de l'écran, ni celles cachées sous une page à plat.
+      if (u === 1 || (enAttente >= 0 && i > enAttente)) return;
       const dessous = 1.5 * (u < 0.5 ? FEUILLES.length - i : i + 1);
-      if (lieux.imprimee) gl.uniform1i(lieux.imprimee, i === 0 ? 1 : 0);
+      if (lieux.imprimee) {
+        gl.uniform1i(lieux.imprimee, i === 0 ? 1 : 0);
+        gl.uniform1i(lieux.pageRecto, PAGES + ((2 * i + TEXTES.length - 1) % TEXTES.length));
+        gl.uniform1i(lieux.pageVerso, PAGES + ((2 * i) % TEXTES.length));
+      }
       gl.uniform4f(lieux.tour, u, f.biais, f.courbe, dessous);
       gl.drawElements(gl.TRIANGLES, nombre, gl.UNSIGNED_SHORT, 0);
     });
@@ -179,10 +208,15 @@ export default function creerFeuillets({ largeur: W, hauteur: H, encre }) {
       gl.uniform2f(lieux.etendue, W, H);
       gl.uniform1f(lieux.vie, camera(t).lumiere);
       gl.uniform1i(lieux.carte, 0);
+      gl.uniform1i(lieux.voile, VOILE);
       gl.uniform1i(lieux.encre, 1);
+      gl.uniform1i(lieux.pageRecto, PAGES);
+      gl.uniform1i(lieux.pageVerso, PAGES);
+      gl.uniform3fv(lieux.teinte, TEINTE);
+      poserFeuilles(papier, t);
+      // Le site en dernier : seul ce qui reste découvert est calculé.
       gl.uniform1i(lieux.sol, 1);
       gl.drawElements(gl.TRIANGLES, nombre, gl.UNSIGNED_SHORT, 0);
-      poserFeuilles(papier, t);
     },
     /** Place un morceau du site, dont le coin est en (x, y), sur la dernière page. */
     transformer(t, x, y) {

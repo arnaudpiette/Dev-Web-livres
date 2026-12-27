@@ -52,7 +52,8 @@ export default function jouer({ imprimes, site }) {
   let t = 0;
   let vitesse = 1;
   let lentes = 0;
-  let finesse = Math.min(window.devicePixelRatio || 1, 2);
+  let finesse = Math.min(window.devicePixelRatio || 1, 1.5); // assez net pour des pages en mouvement
+  feuillets.regler(finesse);
   const ecoute = new AbortController();
   const presser = () => { vitesse = 6; }; // un geste, et l'on arrive tout de suite au site
 
@@ -76,10 +77,11 @@ export default function jouer({ imprimes, site }) {
     t += (Math.min(ecart, 100) / 1000) * vitesse;
     if (t >= DUREE) { arreter(); return; }
     // Appareil trop lent : des feuilles un peu moins fines plutôt qu'un mouvement haché.
-    lentes += ecart > 26 && ecart < 400 ? 1 : 0;
-    if (lentes >= 5 && finesse > 0.7) {
+    // Les premières images, ralenties par la préparation, ne comptent pas ; le texte doit rester lisible.
+    lentes += t > 0.25 && ecart > 26 && ecart < 400 ? 1 : 0;
+    if (lentes >= 5 && finesse > 1) {
       lentes = 0;
-      finesse = Math.max(0.7, finesse * 0.7);
+      finesse = Math.max(1, finesse * 0.75);
       feuillets.regler(finesse);
     }
     dessiner();
