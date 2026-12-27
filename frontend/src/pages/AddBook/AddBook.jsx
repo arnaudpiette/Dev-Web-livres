@@ -4,6 +4,7 @@ import BookForm from '../../components/Books/BookForm/BookForm';
 import ChercherOuvrage from '../../components/ChercherOuvrage/ChercherOuvrage';
 import Composition from '../../components/Composition/Composition';
 import { lireBrouillon, oublierBrouillon } from '../../lib/brouillon';
+import { decrire } from '../../lib/seo';
 import styles from './AddBook.module.css';
 
 const TITRE = 'Ajouter un livre';
@@ -12,7 +13,7 @@ export default function AddBook() {
   const { pathname } = useLocation();
   const [depart, setDepart] = useState(() => lireBrouillon(pathname));
   const [titre, setTitre] = useState(depart?.title ?? '');
-  useEffect(() => { document.title = `${TITRE}, Mon Vieux Grimoire`; }, []);
+  useEffect(() => { decrire(`${TITRE}, Mon Vieux Grimoire`); }, []);
 
   const passer = (suivant) => {
     setDepart(suivant);

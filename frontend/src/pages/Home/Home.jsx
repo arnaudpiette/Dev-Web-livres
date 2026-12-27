@@ -6,12 +6,11 @@ import Filtres, { TRIS } from '../../components/Filtres/Filtres';
 import Grille, { GrilleEnAttente } from '../../components/Grille/Grille';
 import { lireGenres } from '../../lib/api';
 import { useSession } from '../../lib/SessionContext';
+import { ACCUEIL } from '../../lib/seo';
 import useAttenteLongue from '../../lib/useAttenteLongue';
 import useCatalogue from '../../lib/useCatalogue';
 import { APP_ROUTES } from '../../utils/constants';
 import styles from './Home.module.css';
-
-const TITRE = 'Mon Vieux Grimoire, carnet de lecture';
 
 export default function Home() {
   const { user } = useSession();
@@ -97,7 +96,14 @@ export default function Home() {
         )}
       </section>
 
-      <CoucheLivre books={books} racine={APP_ROUTES.HOME} titre={TITRE} onLivre={remplacer} onSupprime={recharger} />
+      <CoucheLivre
+        books={books}
+        racine={APP_ROUTES.HOME}
+        titre={ACCUEIL.titre}
+        reference
+        onLivre={remplacer}
+        onSupprime={recharger}
+      />
     </main>
   );
 }

@@ -9,6 +9,7 @@ import { connecter as demanderSession, inscrire } from '../../lib/api';
 import { derniere } from '../../lib/attente';
 import { useSession } from '../../lib/SessionContext';
 import useAttenteLongue from '../../lib/useAttenteLongue';
+import { decrire } from '../../lib/seo';
 import { APP_ROUTES } from '../../utils/constants';
 
 const REGLES = {
@@ -29,7 +30,7 @@ export default function SignIn({ inscription = false }) {
   const longue = useAttenteLongue(isSubmitting);
   const titre = inscription ? 'Créer un compte' : 'Se connecter';
 
-  useEffect(() => { document.title = `${titre}, Mon Vieux Grimoire`; }, [titre]);
+  useEffect(() => { decrire(`${titre}, Mon Vieux Grimoire`); }, [titre]);
 
   if (user) {
     const suite = state?.retour ?? (attendue ? `/livre/${attendue.id}` : APP_ROUTES.GRIMOIRE);

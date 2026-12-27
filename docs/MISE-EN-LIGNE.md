@@ -108,16 +108,23 @@ Atlas met aussi une base gratuite en pause après 30 jours sans connexion. Elle 
 
 Render et Vercel gardent les versions précédentes et permettent d'y revenir (**Rollback** et **Instant Rollback**). Le code d'origine reste sous le tag `v1-openclassrooms`.
 
+## Le référencement
+
+La construction lit le catalogue public et écrit une page par livre (titre, description, image de partage, données structurées), `sitemap.xml` et `robots.txt`. Elles datent donc de la dernière publication. Les pages privées, la connexion et les adresses inconnues demandent à ne pas être référencées.
+
+Pour que Google découvre le site plus vite, ajoutez-le dans [Google Search Console](https://search.google.com/search-console) et donnez-lui l'adresse de `sitemap.xml`.
+
 ## Le site sur GitHub Pages
 
 GitHub publie la branche `gh-pages`, qui ne contient que le site construit. Pour la mettre à jour :
 
 ```bash
 cd frontend
-VITE_API_URL=https://mon-vieux-grimoire-api-lcr8.onrender.com VITE_SITE_URL=https://arnaudpiette.github.io/Dev-Web-livres npm run build -- --outDir /tmp/grimoire-pages --emptyOutDir
+VITE_API_URL=https://mon-vieux-grimoire-api-lcr8.onrender.com VITE_SITE_URL=https://arnaudpiette.github.io/Dev-Web-livres VITE_CANONICAL_URL=https://mon-vieux-grimoire-carnet.vercel.app npm run build -- --outDir /tmp/grimoire-pages --emptyOutDir
 cd /tmp/grimoire-pages && git init -q -b gh-pages && git add -A && git commit -q -m "Publish site"
 git push -f https://github.com/arnaudpiette/Dev-Web-livres.git gh-pages
 ```
 
 - `CORS_ORIGINS`, dans Render, doit contenir aussi `https://arnaudpiette.github.io` (sans le nom du dépôt), séparé de l'autre adresse par une virgule.
-- GitHub répond 404 aux liens directs, comme `/livre/…`, mais affiche quand même la bonne page grâce à `404.html`.
+- Les livres du catalogue ont chacun leur page. Pour les autres liens directs, comme `/grimoire`, GitHub répond 404 mais affiche quand même la bonne page grâce à `404.html`.
+- `VITE_CANONICAL_URL` indique aux moteurs de recherche que l'adresse Vercel est l'officielle : sans elle, les deux sites se feraient concurrence.
