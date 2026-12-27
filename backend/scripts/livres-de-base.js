@@ -75,6 +75,8 @@ module.exports = [
   ['L’Attaque des Titans', 'Hajime Isayama', 2009, 'Manga', c(7471058), '#484848', [5, 4, 5]],
   ['Cyrano de Bergerac', 'Edmond Rostand', 1897, 'Théâtre', c(10976069), '#D8C8B8', [5, 5, 4]],
   ['Astérix le Gaulois', 'René Goscinny', 1961, 'Bande dessinée', c(973280), '#F8F8F8', [5, 4, 4]],
+  ['La Ballade de la mer salée', 'Hugo Pratt', 1967, 'Bande dessinée', c(972995), '#189898', [5, 4, 5]],
+  ['L’Incal', 'Alejandro Jodorowsky', 1981, 'Bande dessinée', c(984991), '#282888', [5, 4]],
   ['Le Crime de l’Orient-Express', 'Agatha Christie', 1934, 'Policier', c(14586379), '#181818', [5, 5, 4]],
   ['Death Note', 'Tsugumi Ohba', 2003, 'Manga', c(12385505), '#282828', [5, 4, 5]],
   ['La Servante écarlate', 'Margaret Atwood', 1985, 'Science-fiction', c(13114859), '#382828', [5, 4, 5]],
