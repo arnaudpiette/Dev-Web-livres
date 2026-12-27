@@ -4,7 +4,9 @@ import {
 import PropTypes from 'prop-types';
 import { FONTES } from '../Livre/composerEclat';
 import fontes from '../Livre/fontes.module.css';
-import { CORPS, composer, raccourcir } from './composer';
+import {
+  CORPS, composer, estOrange, raccourcir,
+} from './composer';
 import styles from './Composition.module.css';
 
 const calme = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -102,7 +104,7 @@ export default function Composition({ texte }) {
           <span
             key={cle}
             data-i={cle}
-            className={`${styles.lettre} ${fontes[fonte]}`}
+            className={`${styles.lettre} ${fontes[fonte]} ${estOrange(cle, tirages) ? styles.orange : ''}`}
             style={{
               fontSize: `${CORPS * corps}px`,
               '--pose': `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${echelle.toFixed(4)})`,

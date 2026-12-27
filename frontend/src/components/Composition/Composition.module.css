@@ -1,5 +1,6 @@
 .cadre { position: relative; height: clamp(230px, 44vh, 440px); user-select: none; }
-.lettre { position: absolute; left: 0; top: 0; color: #000; line-height: 1; white-space: pre; transform-origin: 0 0; transform: var(--pose); }
+.lettre { position: absolute; left: 0; top: 0; color: var(--encre); line-height: 1; white-space: pre; transform-origin: 0 0; transform: var(--pose); }
+.orange { color: var(--orange); }
 .lettre > span { display: inline-block; }
 
 @media (prefers-reduced-motion: no-preference) {

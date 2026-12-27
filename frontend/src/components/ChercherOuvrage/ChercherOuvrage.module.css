@@ -9,4 +9,4 @@
 .liste :is(button, a):is(:hover, :focus-visible) [data-leve] { transform: translate3d(0, -8px, 0); }
 .liste b { display: block; font: 400 1rem/1.4 var(--titre); }
 .liste b + span, .deja { display: block; margin-top: 4px; font-size: .9375rem; color: var(--encre-2); }
-.liste .deja { color: var(--or); }
+.liste .deja { color: var(--encre); }

@@ -4,19 +4,19 @@
 
 :root {
   --fond: #FFFFFF;
-  --surface: #F5F4F1;
-  --encre: #2B2118;
-  --encre-2: #6B5D4F;
-  --or: #8A5F1E;
-  --or-decor: #D9A963; /* jamais pour du texte */
+  --surface: #F3F4FD;
+  --encre: #0F23F2; /* le bleu du logo */
+  --encre-2: #4E58B0;
+  --encre-forte: #0A18B4;
+  --orange: #FD4B1C; /* accents et grandes lettres : trop clair pour du petit texte */
   --papier: #FFFDFA;
-  --bord: #94887A;
-  --filet: #DDD8CF;
+  --bord: #7C85C4;
+  --filet: #D9DCF2;
   --alerte: #9B2C1F;
   --titre: "Libre Baskerville", Georgia, serif;
   --texte: "DM Sans", system-ui, sans-serif;
   --rond: 999px; /* boutons, champs et menus */
-  --fleche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232B2118' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  --fleche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230F23F2' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
   --marge: clamp(20px, 6vw, 72px);
 }
 
@@ -27,9 +27,10 @@ body { margin: 0; color: var(--encre); font: 400 1rem/1.5 var(--texte); -webkit-
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; caret-color: var(--orange); }
 button { cursor: pointer; }
 a { color: inherit; text-underline-offset: 3px; }
+a { text-decoration-color: var(--orange); }
 h1, h2, h3 { font-family: var(--titre); font-weight: 400; text-wrap: balance; }
 h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.2; letter-spacing: -.01em; }
 :focus-visible { outline: 2px solid var(--encre); outline-offset: 4px; border-radius: 2px; }
@@ -44,13 +45,13 @@ h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.2; letter-spacing:
   border: 1px solid var(--encre); border-radius: var(--rond); background: var(--encre); color: #fff;
   font-weight: 500; text-decoration: none; transition: background-color .15s ease;
 }
-.button:hover { background: #46382B; }
+.button:hover { background: var(--encre-forte); }
 .button:disabled { opacity: .6; cursor: default; }
 .button-discret { background: none; color: var(--encre); border-color: var(--bord); }
-.button-discret:hover { background: rgb(43 33 24 / .06); }
+.button-discret:hover { background: rgb(15 35 242 / .06); }
 
 /* Bouton présenté comme un lien */
-.bouton-lien { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.bouton-lien { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline var(--orange); text-underline-offset: 3px; }
 .bouton-lien:disabled { cursor: default; color: var(--encre-2); }
 .note-discrete { flex-basis: 100%; font-size: .9375rem; color: var(--encre-2); }
 .erreur, .note-discrete.erreur { color: var(--alerte); }

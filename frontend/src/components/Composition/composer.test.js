@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { composer, fonteDe, raccourcir } from './composer';
+import {
+  composer, estOrange, fonteDe, raccourcir,
+} from './composer';
 
 const mesurer = () => ({ avance: 0.5, base: 0.8, taille: 1 });
 const cadre = { largeur: 1200, hauteur: 400, mesurer };
@@ -22,6 +24,13 @@ describe('composer', () => {
 
   it('ne donne jamais la même typographie à deux voisines', () => {
     for (let i = 0; i < 40; i += 1) expect(fonteDe(i)).not.toBe(fonteDe(i + 1));
+  });
+
+  it('garde l’orange en petites touches, jamais côte à côte', () => {
+    const orange = Array.from({ length: 42 }, (_, i) => i).filter((i) => estOrange(i));
+    expect(orange[0]).toBe(2);
+    expect(orange).toHaveLength(6);
+    expect(estOrange(3, { 3: 6 })).toBe(true);
   });
 
   it('ne rend rien sans texte', () => expect(composer({ ...cadre, texte: '  ' })).toEqual([]));

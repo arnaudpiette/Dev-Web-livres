@@ -21,6 +21,9 @@ export function fonteDe(i, tirages = {}, lettre = '') {
   return fonte === 'anglaise' && /[^a-eg-ik-z]/.test(lettre) ? 'garalde' : fonte;
 }
 
+/** Une lettre sur sept est orange, dès la troisième ; changer de typographie peut changer la couleur. */
+export const estOrange = (i, tirages = {}) => (i + (tirages[i] ?? 0)) % 7 === 2;
+
 function enLignes(mots, largeur) {
   const lignes = [];
   let ligne = null;
