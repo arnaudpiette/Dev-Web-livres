@@ -7,6 +7,7 @@ const { ErreurHttp, estDoublon } = require('../utils/erreurs');
 const GENRES = require('../utils/genres');
 const { enregistrerCouverture, enregistrerImage, supprimerImage } = require('../utils/images');
 const { noter, retirerNote } = require('../utils/notes');
+const { composerRayons } = require('../utils/rayons');
 const { trierOuvrages } = require('../utils/openLibrary');
 const { lireCoverId, lireLivreEnvoye, lireNote } = require('../utils/validation');
 
@@ -54,6 +55,10 @@ async function lireMien(id, userId) {
 
 exports.getAllBooks = async (req, res) => {
   res.json(await listerLivres(Book, req.query, req.auth?.userId));
+};
+
+exports.getRayons = async (req, res) => {
+  res.json(await composerRayons(Book, req.auth?.userId));
 };
 
 exports.getGenres = async (req, res) => {

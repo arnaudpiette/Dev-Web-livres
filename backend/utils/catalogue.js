@@ -137,5 +137,5 @@ async function trouverDoublon(Book, { title, author }, userId, saufId) {
 }
 
 module.exports = {
-  PUBLIC, calculs, listerLivres, lireLivre, trouverDoublon, versExpression, visible,
+  PUBLIC, TRIS, calculs, listerLivres, lireLivre, trouverDoublon, versExpression, visible,
 };

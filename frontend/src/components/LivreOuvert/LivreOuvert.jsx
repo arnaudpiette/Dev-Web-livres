@@ -8,6 +8,7 @@ import livreStyles from '../Livre/Livre.module.css';
 import { couleurPlat } from '../Livre/couleurs';
 import Etoiles from '../Etoiles/Etoiles';
 import { moyenneLongue } from '../../lib/textes';
+import fiche from '../../lib/fiche';
 import { creerMouvement } from '../../lib/mouvement';
 import { useSession } from '../../lib/SessionContext';
 import useMaPage from '../../lib/useMaPage';
@@ -27,8 +28,6 @@ function majPage() {
   document.documentElement.classList.toggle('verrou', presents.size > 0);
   document.getElementById('root').inert = ouverts.size > 0;
 }
-
-const fiche = (id) => document.querySelector(`[data-fiche="${id}"]`);
 
 export default function LivreOuvert({
   book, ouvert, onFermer, onFerme, onSupprime, pageInitiale = undefined, onPage = undefined, onLivre = undefined,
@@ -124,8 +123,11 @@ export default function LivreOuvert({
       // Livre ouvert par un lien direct : on retrouve sa place dans la grille pour l'y reposer.
       const place = fiche(book.id);
       if (place) {
-        const { top, bottom } = place.getBoundingClientRect();
-        if (bottom < 0 || top > window.innerHeight) place.scrollIntoView({ block: 'center' });
+        const {
+          top, bottom, left, right,
+        } = place.getBoundingClientRect();
+        const horsEcran = bottom < 0 || top > window.innerHeight || right < 0 || left > window.innerWidth;
+        if (horsEcran) place.scrollIntoView({ block: 'center' });
         if (!calme()) place.setAttribute('data-absent', '');
       }
       mouvement.current.fermer();

@@ -7,6 +7,7 @@ const image = require('../middleware/multer-config');
 const router = express.Router();
 
 router.get('/genres', auth.facultative, bookController.getGenres);
+router.get('/rayons', auth.facultative, bookController.getRayons);
 router.get('/', auth.facultative, bookController.getAllBooks);
 router.get('/:id', auth.facultative, bookController.getOneBook);
 

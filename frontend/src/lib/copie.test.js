@@ -36,6 +36,16 @@ describe('copie du catalogue', () => {
     expect(titres({ genre: 'Roman', tri: 'recent' })).toEqual(['L’Étranger', 'Au cœur des ténèbres']);
   });
 
+  it('rend les rayons de l’accueil quand aucun tri n’est demandé', () => {
+    const rayons = [{ titre: 'Manga', genre: 'Manga', ids: ['id2'] }, { titre: 'Roman', ids: ['id3', 'id1'] }];
+    const rendu = chercherDansCopie({ ...copie, rayons }, {
+      q: '', genre: '', tri: '', page: 1,
+    });
+    expect(rendu).toMatchObject({ rayons, total: 33, pages: 1 });
+    expect(rendu.books.map((b) => b.id).sort()).toEqual(['id1', 'id2', 'id3']);
+    expect(rendu.books.every((b) => b.copie)).toBe(true);
+  });
+
   it('avance page par page', () => {
     expect(chercher({})).toMatchObject({ total: 33, page: 1, pages: 2 });
     expect(chercher({}).books).toHaveLength(24);

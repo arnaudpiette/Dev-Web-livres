@@ -3,6 +3,11 @@
 @media (min-width: 700px) { .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px 56px; } }
 @media (min-width: 1024px) { .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 80px 72px; } }
 
+/* Un rayon : une seule ligne, plus large que l'écran. */
+.rangee { display: grid; grid-auto-flow: column; grid-auto-columns: var(--livre); gap: var(--entre); width: max-content; transition: opacity .15s ease; }
+.rangee[aria-busy="true"] { opacity: .55; }
+.rangee > li { scroll-snap-align: start; }
+
 .fiche { display: block; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .fiche:focus-visible { outline-offset: 10px; }
 .legende { position: relative; display: block; margin-top: 26px; }
