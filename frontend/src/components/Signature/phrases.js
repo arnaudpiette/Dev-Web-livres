@@ -13,8 +13,8 @@ export const MOTS = [
 
 const PAUSE = 7000; // la signature reste seule à l'écran
 const AVANT_TRAIT = 600; // puis « Partagez. » est surligné
-const ECART = 320; // d'une coupe à la suivante
-const PASSAGES = 4; // mots montrés à chaque place avant le retour
+const ECART = 650; // d'une coupe à la suivante
+const PASSAGES = 3; // mots montrés à chaque place avant le retour
 const ORDRE = [0, 2, 1, 3]; // les places changent chacune à leur tour, jamais ensemble
 
 /**
