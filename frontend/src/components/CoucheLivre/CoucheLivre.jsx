@@ -6,6 +6,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { livrePropType } from '../Livre/Livre';
 import LivreOuvert from '../LivreOuvert/LivreOuvert';
 import { lireLivre } from '../../lib/api';
+import { patienter } from '../../lib/copie';
 import { useSession } from '../../lib/SessionContext';
 import styles from './CoucheLivre.module.css';
 
@@ -38,11 +39,19 @@ export default function CoucheLivre({
       m.some((b) => b.id === id) ? m.map((b) => (b.id === id ? book : b)) : [...m, book]
     ));
     const connu = connus.current.find((b) => b.id === id);
-    if (connu) { monter(connu); return undefined; }
+    if (connu && !connu.copie) { monter(connu); return undefined; }
+    // La copie ne connaît ni ma note ni mes livres : connecté, on attend la réponse du serveur.
+    let copie = false;
+    const ouvrirCopie = (book) => { if (book && !userId) { copie = true; monter(book); } };
+    ouvrirCopie(connu);
     const controle = new AbortController();
-    lireLivre(id, controle.signal)
+    patienter(
+      lireLivre(id, controle.signal),
+      ({ books: tous }) => { if (!copie) ouvrirCopie(tous.find((b) => b.id === id)); },
+      controle.signal,
+    )
       .then(monter)
-      .catch((e) => { if (e.name !== 'AbortError') setEchec({ id, statut: e.statut }); });
+      .catch((e) => { if (e.name !== 'AbortError' && !copie) setEchec({ id, statut: e.statut }); });
     return () => controle.abort();
   }, [id, userId, essai]);
 
