@@ -12,11 +12,12 @@ const { compare } = new Intl.Collator('fr', { sensitivity: 'base', numeric: true
 const PARTICULES = /^(Le|La|Du|Des|Van|Von)$/;
 const majuscule = (mot) => /^\p{Lu}/u.test(mot);
 
+// Une virgule suivie d'une minuscule annonce un titre, pas un second auteur : « Sophie, comtesse de Ségur ».
+export const premierAuteur = (auteur) => auteur.trim().split(/,\s+(?=\p{Lu})|\s+(?:&|et)\s+/u)[0];
+
 /** « Ursula K. Le Guin » se range à Le Guin, « Simone de Beauvoir » à Beauvoir. */
 export function nomDeFamille(auteur) {
-  // Une virgule suivie d'une minuscule annonce un titre, pas un second auteur : « Sophie, comtesse de Ségur ».
-  const [premier] = auteur.trim().split(/,\s+(?=\p{Lu})|\s+(?:&|et)\s+/u);
-  const mots = premier.split(/\s+/);
+  const mots = premierAuteur(auteur).split(/\s+/);
   let debut = mots.findLastIndex(majuscule);
   if (debut < 0) debut = mots.length - 1;
   if (debut > 1 && PARTICULES.test(mots[debut - 1])) debut -= 1;

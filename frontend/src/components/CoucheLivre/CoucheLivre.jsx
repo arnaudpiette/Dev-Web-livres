@@ -14,10 +14,12 @@ import styles from './CoucheLivre.module.css';
 /**
  * Le livre de l'adresse, ouvert par-dessus la page. `books` : ceux que la page affiche déjà.
  * `reference` : la page est publique, à proposer aux moteurs de recherche.
+ * `renderSuite(book)` : ce qui se place sous le livre ouvert.
  * `racine` : l'adresse de la page une fois le livre refermé.
  */
 export default function CoucheLivre({
   books, racine, titre, onLivre, onSupprime, pages = undefined, onPage = undefined, reference = false,
+  renderSuite = undefined,
 }) {
   const { id } = useParams();
   const { user } = useSession();
@@ -104,6 +106,7 @@ export default function CoucheLivre({
           onSupprime={surSuppression}
           onLivre={surLivre}
           onPage={onPage}
+          suite={renderSuite?.(book)}
         />
       ))}
     </>
@@ -119,4 +122,5 @@ CoucheLivre.propTypes = {
   pages: PropTypes.instanceOf(Map),
   onPage: PropTypes.func,
   reference: PropTypes.bool,
+  renderSuite: PropTypes.func,
 };

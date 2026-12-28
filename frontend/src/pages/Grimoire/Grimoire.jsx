@@ -6,6 +6,7 @@ import Champ from '../../components/Champ';
 import CoucheLivre from '../../components/CoucheLivre/CoucheLivre';
 import Etoiles from '../../components/Etoiles/Etoiles';
 import Grille, { GrilleEnAttente } from '../../components/Grille/Grille';
+import MemeAuteur from '../../components/MemeAuteur/MemeAuteur';
 import { lireGrimoire } from '../../lib/api';
 import { useSession } from '../../lib/SessionContext';
 import trierLectures, { TRIS, repere } from '../../lib/trierLectures';
@@ -162,6 +163,7 @@ export default function Grimoire() {
         onLivre={surLivre}
         onPage={surPage}
         onSupprime={surSuppression}
+        renderSuite={(book) => <MemeAuteur book={book} pages={pages} racine={RACINE} onPage={surPage} />}
       />
     </main>
   );

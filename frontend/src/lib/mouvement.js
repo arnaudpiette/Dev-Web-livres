@@ -60,6 +60,7 @@ function pistesOuverture(r, geo) {
       segment(el, 'transform', 'scale(.6)', 'scale(1)', debut, debut + 0.17),
     );
   });
+  if (r.suite) pistes.push(segment(r.suite, 'opacity', 0, 1, 0.66, 0.95));
   if (r.panneau) {
     pistes.push(
       segment(r.panneau, 'opacity', 0, 1, 0.6, 0.86),
@@ -84,6 +85,7 @@ function pistesFermeture(r, geo) {
   ];
   if (geo.sansOrigine) pistes.push(segment(r.volume, 'opacity', 1, 0, 0.6, 1));
   [...r.entrees, ...r.etoiles].forEach((el) => pistes.push(segment(el, 'opacity', 1, 0, 0, 0.28)));
+  if (r.suite) pistes.push(segment(r.suite, 'opacity', 1, 0, 0, 0.32));
   if (r.panneau) {
     pistes.push(
       segment(r.panneau, 'opacity', 1, 0, 0, 0.32),

@@ -39,6 +39,8 @@ export function chercherLivres({
 /** L'accueil : les livres, et l'ordre dans lequel chaque rayon les montre. */
 export const lireRayons = (signal) => appeler(`${API_ROUTES.BOOKS}/rayons`, { signal });
 export const lireGenres = (signal) => appeler(`${API_ROUTES.BOOKS}/genres`, { signal });
+/** Livres dont le titre ou l'auteur contient ce mot. */
+export const lireParMot = (mot, signal) => appeler(`${API_ROUTES.BOOKS}?${new URLSearchParams({ q: mot, sort: 'titre', limit: 48 })}`, { signal });
 export const lireLivre = (id, signal) => appeler(`${API_ROUTES.BOOKS}/${encodeURIComponent(id)}`, { signal });
 export const supprimerLivre = (id) => appeler(`${API_ROUTES.BOOKS}/${encodeURIComponent(id)}`, { method: 'DELETE' });
 

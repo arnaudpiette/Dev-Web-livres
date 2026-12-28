@@ -25,7 +25,7 @@ export const INFORMATIONS = [
       ]],
       ['Couvertures et textes', [
         'Les couvertures appartiennent à leurs éditeurs et à leurs auteurs. Elles servent seulement à reconnaître les livres.',
-        ['Les informations sur les livres et une partie des couvertures viennent d’', { lien: 'https://openlibrary.org', texte: 'Open Library' }, ' et de la ', { lien: 'https://catalogue.bnf.fr', texte: 'Bibliothèque nationale de France' }, ', sous Licence Ouverte. Elles sont récupérées le jour où le livre est ajouté.'],
+        ['Les informations sur les livres et une partie des couvertures viennent d’', { lien: 'https://openlibrary.org', texte: 'Open Library' }, ' et de la ', { lien: 'https://catalogue.bnf.fr', texte: 'Bibliothèque nationale de France' }, ', sous Licence Ouverte. Elles sont récupérées le jour où le livre est ajouté. Les séries viennent de ', { lien: 'https://www.wikidata.org', texte: 'Wikidata' }, '.'],
         ['Vous détenez des droits sur une image et souhaitez son retrait ? Dites-le avec le ', contact, '.'],
         'Les extraits visibles à l’ouverture du site sont de Proust, Voltaire, Flaubert, Verne et Zola, dans le domaine public.',
       ]],
@@ -83,6 +83,7 @@ export const INFORMATIONS = [
         'Elles passent par des prestataires techniques : Vercel et GitHub pour le site, Render pour le serveur, MongoDB Atlas pour la base de données et Cloudinary pour les couvertures. Ce sont des sociétés américaines : des données peuvent donc être traitées hors de l’Union européenne, dans le cadre prévu par leurs contrats.',
         'Comme tout hébergeur, ils peuvent noter dans leurs journaux techniques l’adresse IP des visiteurs.',
         'Pour chercher un livre et afficher des couvertures, votre navigateur interroge directement Open Library, la Bibliothèque nationale de France et Cloudinary. Ils reçoivent alors votre adresse IP, et les deux premiers le titre cherché.',
+        'Quand vous ouvrez un livre de votre grimoire, votre navigateur demande aussi à Open Library et à Wikidata les autres titres de son auteur. Ils reçoivent votre adresse IP et le nom de l’auteur, jamais vos pages.',
       ]],
       ['Combien de temps', [
         'Vos données sont gardées tant que votre compte existe. Elles sont effacées quand vous demandez sa suppression. Les livres ajoutés au catalogue peuvent y rester, sans lien avec vous.',
