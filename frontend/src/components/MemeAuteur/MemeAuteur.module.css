@@ -1,0 +1,21 @@
+.cadre { --livre: clamp(116px, 31vw, 148px); --entre: clamp(24px, 3.4vw, 44px); --air: 32px; display: grid; gap: 36px; min-height: 380px; align-content: start; }
+.rangee { display: grid; grid-auto-flow: column; grid-auto-columns: var(--livre); gap: var(--entre); width: max-content; }
+
+.titre { display: flex; flex-direction: column; scroll-snap-align: start; }
+.titre > a { text-decoration: none; }
+.titre > a:focus-visible { outline-offset: 8px; }
+.legende { display: block; margin-top: 20px; }
+.legende b { display: block; font: 400 .9375rem/1.35 var(--titre); overflow-wrap: break-word; }
+.legende span { display: block; margin-top: 4px; font-size: .875rem; color: var(--encre-2); }
+
+/* Les boutons d'une ligne restent à la même hauteur. */
+.ajout, .range { margin-top: auto; padding-top: 12px; }
+.ajout button { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--encre); border-radius: var(--rond); background: var(--blanc); font-size: .9375rem; transition: background-color .15s ease; }
+.ajout button:hover { background: var(--citron); }
+.ajout button[aria-disabled="true"] { opacity: .6; cursor: default; }
+.ajout label { display: block; margin-bottom: 4px; font-size: .875rem; color: var(--encre-2); }
+.ajout select { width: 100%; min-height: 44px; margin-bottom: 8px; padding: 0 28px 0 14px; appearance: none; border: 1px solid var(--bord); border-radius: var(--rond); background: var(--blanc) var(--fleche) right 12px center / 11px no-repeat; font-size: 1rem; text-overflow: ellipsis; }
+.ajout :global(.erreur) { margin-top: 8px; font-size: .875rem; }
+.range { min-height: 56px; display: flex; align-items: center; font-size: .9375rem; }
+.range::before { content: ""; width: 10px; height: 10px; margin-right: 8px; border: 1px solid var(--encre); border-radius: 50%; background: var(--citron); }
+.relance { margin-top: 16px; }

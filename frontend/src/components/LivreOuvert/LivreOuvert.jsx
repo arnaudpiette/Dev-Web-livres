@@ -31,6 +31,7 @@ function majPage() {
 
 export default function LivreOuvert({
   book, ouvert, onFermer, onFerme, onSupprime, pageInitiale = undefined, onPage = undefined, onLivre = undefined,
+  suite = undefined,
 }) {
   const { user } = useSession();
   const scene = useRef(null);
@@ -41,15 +42,16 @@ export default function LivreOuvert({
   const [enColonne, setEnColonne] = useState(() => window.matchMedia(COLONNE).matches);
   const gestion = useMaPage(book, { initiale: pageInitiale, onPage, onLivre });
 
+  const aSuite = !!suite;
   const placer = useCallback(() => {
     const el = scene.current;
     const colonne = window.matchMedia(COLONNE).matches;
-    geo.current = geometrie(el.clientWidth, window.innerHeight, colonne);
+    geo.current = geometrie(el.clientWidth, window.innerHeight, colonne, aSuite);
     el.style.setProperty('--l', `${geo.current.largeur}px`);
     el.style.setProperty('--x', `${geo.current.x}px`);
     el.style.setProperty('--y', `${geo.current.y}px`);
     setEnColonne(colonne);
-  }, []);
+  }, [aSuite]);
 
   // Création du mouvement, puis nettoyage complet au retrait.
   useLayoutEffect(() => {
@@ -62,9 +64,10 @@ export default function LivreOuvert({
       ...Object.fromEntries(['voile', 'volume', 'glisse', 'couverture', 'penombre', 'fermer', 'ombreRepos', 'ombreOuverte', 'ombreGauche']
         .map((nom) => [nom, un(nom)])),
       get panneau() { return un('panneau'); },
+      get suite() { return un('suite'); },
       get etoiles() { return [...el.querySelectorAll('[data-r="infos"] [data-etoiles] svg')]; },
       get entrees() {
-        const racine = un('panneau') ? un('infos') : el;
+        const racine = un('panneau') ? un('infos') : un('volume');
         return [...racine.querySelectorAll('[data-entree]')];
       },
     };
@@ -158,7 +161,7 @@ export default function LivreOuvert({
       aria-label={`${book.title}, livre ouvert`}
       tabIndex={-1}
       onKeyDown={(e) => pieger(e, scene.current)}
-      onClick={(e) => { if (!e.target.closest('[data-r="volume"], [data-r="panneau"] > *')) onFermer(); }}
+      onClick={(e) => { if (!e.target.closest('[data-r="volume"], [data-r="panneau"] > *, [data-r="suite"]')) onFermer(); }}
     >
       <div className={styles.voile} data-r="voile" />
       <button className={styles.fermer} data-r="fermer" type="button">
@@ -202,6 +205,7 @@ export default function LivreOuvert({
           </div>
         </div>
         {enColonne && <div className={styles.panneau} data-r="panneau">{maPage}</div>}
+        {suite && <div className={styles.suite} data-r="suite">{suite}</div>}
       </div>
     </div>,
     document.body,
@@ -217,4 +221,5 @@ LivreOuvert.propTypes = {
   pageInitiale: PropTypes.shape({ etat: PropTypes.string }),
   onPage: PropTypes.func,
   onLivre: PropTypes.func,
+  suite: PropTypes.node,
 };

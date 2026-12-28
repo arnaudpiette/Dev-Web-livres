@@ -1,7 +1,7 @@
 .scene { position: fixed; inset: 0; z-index: 10; overflow: hidden auto; overscroll-behavior: contain; outline: none; }
 .scene.ferme { pointer-events: none; overflow: hidden; }
 .voile { position: fixed; inset: 0; background: var(--fond); opacity: .86; }
-.plateau { position: relative; min-height: 100%; }
+.plateau { position: relative; display: flow-root; min-height: 100%; }
 .volume { position: absolute; width: var(--l); height: calc(var(--l) * 1.5); left: var(--x); top: var(--y); transform-origin: 0 0; container-type: inline-size; }
 .glisse { position: absolute; inset: 0; perspective: calc(var(--l) * 5.5); perspective-origin: 50% 46%; }
 .ombreOuverte { opacity: 1; box-shadow: -3cqw 4cqw 5cqw rgb(20 21 14 / .10), -8cqw 11cqw 20cqw rgb(20 21 14 / .15); }
@@ -29,14 +29,18 @@
 .infos .auteur { margin-top: 12px; font-size: 1.0625rem; }
 .infos .detail { margin-top: 4px; color: var(--encre-2); font-size: .9375rem; }
 
-.fermer { position: fixed; z-index: 2; top: max(12px, env(safe-area-inset-top)); right: 16px; min-width: 44px; height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 0; background: none; cursor: pointer; font-size: .9375rem; }
+.fermer { position: fixed; z-index: 2; top: max(12px, env(safe-area-inset-top)); right: 16px; min-width: 44px; height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: var(--rond); background: var(--fond); cursor: pointer; font-size: .9375rem; }
 .fermer svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.8; fill: none; }
 
 /* Une seule colonne : la page se déploie sous le livre */
-.panneau { position: absolute; left: 0; right: 0; top: calc(var(--y) + var(--l) * 1.5 + 28px); padding: 0 20px calc(32px + env(safe-area-inset-bottom)); }
+.panneau { position: relative; margin-top: calc(var(--y) + var(--l) * 1.5 + 28px); padding: 0 20px calc(32px + env(safe-area-inset-bottom)); }
 .panneau > * { height: auto; max-width: 480px; margin: 0 auto; padding: 24px; background: var(--papier); border-radius: 4px; box-shadow: 0 1px 0 #D1D0C9, 0 14px 30px rgb(20 21 14 / .10); }
 .colonne .infos { padding: 20px 22px 20px 18px; }
 .colonne .infos .auteur { font-size: 1rem; margin-top: 10px; }
+
+/* Sous le livre, d'un bord à l'autre */
+.suite { position: relative; margin-top: calc(var(--y) + var(--l) * 1.5 + 16px); padding: 28px 0 calc(40px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fond) 36px); }
+.panneau + .suite { margin-top: 0; }
 
 .cachee { opacity: 0; }
 .pied { margin-top: auto; padding-top: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 12px; }

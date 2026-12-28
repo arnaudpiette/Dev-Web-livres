@@ -9,10 +9,9 @@ import styles from './Rayons.module.css';
 
 const calme = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Rayon({
-  rayon: {
-    titre, genre, tri, total,
-  }, books, occupee, onQuitte,
+/** Une ligne de livres qui défile, avec ses flèches. `tete` : son titre, s'il est plus qu'un simple texte. */
+export function Ligne({
+  titre, compte, children, tete = undefined,
 }) {
   const id = useId();
   const piste = useRef(null);
@@ -28,25 +27,16 @@ function Rayon({
     mesurer();
     window.addEventListener('resize', mesurer);
     return () => window.removeEventListener('resize', mesurer);
-  }, [mesurer, books.length]);
+  }, [mesurer, compte]);
 
   const avancer = (sens) => piste.current.scrollBy({
     left: sens * piste.current.clientWidth * 0.75, behavior: calme() ? 'auto' : 'smooth',
   });
 
-  const reglage = new URLSearchParams(genre ? { genre } : { tri: tri ?? '' });
   return (
     <section className={styles.rayon} aria-labelledby={id}>
       <div className={styles.tete}>
-        <h3 id={id}>
-          {genre || tri ? (
-            <Link to={{ search: `?${reglage}` }} preventScrollReset onClick={onQuitte}>
-              <span className="rubrique">{titre}</span>
-              {' '}
-              <span className={styles.tout}>{total ? `${total} livres` : 'Tout voir'}</span>
-            </Link>
-          ) : <span className="rubrique">{titre}</span>}
-        </h3>
+        <h3 id={id}>{tete ?? <span className="rubrique">{titre}</span>}</h3>
         {!(bouts.debut && bouts.fin) && (
           <div className={styles.fleches}>
             <button type="button" aria-label={`${titre} : livres précédents`} aria-disabled={bouts.debut} onClick={() => avancer(-1)} />
@@ -54,10 +44,28 @@ function Rayon({
           </div>
         )}
       </div>
-      <div className={styles.piste} ref={piste} onScroll={mesurer}>
-        <Grille books={books} occupee={occupee} rangee />
-      </div>
+      <div className={styles.piste} ref={piste} onScroll={mesurer}>{children}</div>
     </section>
+  );
+}
+
+function Rayon({
+  rayon: {
+    titre, genre, tri, total,
+  }, books, occupee, onQuitte,
+}) {
+  const reglage = new URLSearchParams(genre ? { genre } : { tri: tri ?? '' });
+  const tete = (genre || tri) && (
+    <Link to={{ search: `?${reglage}` }} preventScrollReset onClick={onQuitte}>
+      <span className="rubrique">{titre}</span>
+      {' '}
+      <span className={styles.tout}>{total ? `${total} livres` : 'Tout voir'}</span>
+    </Link>
+  );
+  return (
+    <Ligne titre={titre} compte={books.length} tete={tete || undefined}>
+      <Grille books={books} occupee={occupee} rangee />
+    </Ligne>
   );
 }
 
@@ -99,6 +107,12 @@ const rayonPropType = PropTypes.shape({
   total: PropTypes.number,
   ids: PropTypes.arrayOf(PropTypes.string).isRequired,
 });
+Ligne.propTypes = {
+  titre: PropTypes.string.isRequired,
+  compte: PropTypes.number.isRequired,
+  children: PropTypes.node.isRequired,
+  tete: PropTypes.node,
+};
 Rayon.propTypes = {
   rayon: rayonPropType.isRequired,
   books: PropTypes.arrayOf(livrePropType).isRequired,

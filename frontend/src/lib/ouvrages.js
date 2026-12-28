@@ -5,13 +5,14 @@ import { ErreurApi, trierOuvrages } from './api';
 const DELAI = 6000;
 const ASSEZ = 3; // en dessous, la BnF complète Open Library
 const ATTENTE_BNF = 500;
-const CHAMPS = 'title,author_name,first_publish_year,cover_i,subject,editions,editions.title,editions.cover_i,editions.language';
+// Sans `key`, Open Library ne joint plus l'édition française.
+const CHAMPS = 'key,title,author_name,first_publish_year,cover_i,subject,editions,editions.title,editions.cover_i,editions.language';
 const NOTICES_MAX = 3;
 const DC = 'http://purl.org/dc/elements/1.1/';
 // Seuls les sujets utiles au filtre des images pour adultes sont transmis à l'API.
-const SUJETS = /[eé]roti|nude|pornograph/i;
+export const SUJETS = /[eé]roti|nude|pornograph/i;
 
-const mots = (texte) => texte.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+export const mots = (texte) => texte.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()
   .split(/[^\p{L}\p{N}]+/u)
   .filter(Boolean);
@@ -23,7 +24,7 @@ function titreCorrespond(fiche, cherches) {
 }
 
 /** Comme fetch, mais abandonne aussi après le délai. */
-async function lire(url, signal, extraire) {
+export async function lire(url, signal, extraire) {
   const controle = new AbortController();
   const arreter = () => controle.abort();
   const minuterie = setTimeout(arreter, DELAI);

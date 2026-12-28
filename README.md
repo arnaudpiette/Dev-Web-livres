@@ -15,6 +15,7 @@ Ce projet est parti du projet 6 du parcours Développeur web d'OpenClassrooms, d
 - **Le livre s'ouvre depuis la grille.** La couverture quitte sa place, pivote et laisse voir les pages. L'animation s'inverse à tout moment, et chaque livre a sa propre adresse.
 - **La page s'enregistre seule.** Une note ou un texte commencé sans compte est repris après la connexion. Une session expirée ou une panne de réseau ne fait rien perdre.
 - **Le grimoire se trie** par date de lecture, auteur, année de parution, genre ou étoiles.
+- **Un livre en amène un autre.** Sous un livre ouvert depuis le grimoire viennent les autres titres de son auteur, ceux de la même série d'abord, à ajouter en un geste.
 - **Les pages sont privées.** Le serveur ne les donne qu'à leur auteur. Seule la moyenne des notes est publique.
 - **Un livre se partage.** Le bouton « Partager » copie son lien, ou ouvre le partage du téléphone. Notes et textes personnels n'y figurent jamais.
 - **L'ajout est rapide.** On tape un titre, Open Library ou la BnF propose le livre, et un doublon est signalé avant d'être créé.
@@ -82,4 +83,4 @@ Quelques choix :
 
 ## Crédits
 
-Informations et couvertures : [Open Library](https://openlibrary.org). Informations et couvertures complémentaires : [Bibliothèque nationale de France](https://catalogue.bnf.fr), sous Licence Ouverte, récupérées le jour de l'ajout du livre. Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.
+Informations et couvertures : [Open Library](https://openlibrary.org). Informations et couvertures complémentaires : [Bibliothèque nationale de France](https://catalogue.bnf.fr), sous Licence Ouverte, récupérées le jour de l'ajout du livre. Séries : [Wikidata](https://www.wikidata.org), domaine public. Les couvertures appartiennent à leurs éditeurs. Typographies : Young Serif et Onest, libres de droits. Extraits de l’ouverture : Proust, Voltaire, Flaubert, Verne et Zola, domaine public.
